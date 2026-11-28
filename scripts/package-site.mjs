@@ -1,13 +1,14 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { interiorRenderOutputs } from './lib/interior-render-plan.mjs';
+import { packageTodos } from './lib/package-todos.mjs';
 import { legacyProjects } from '../legacy-projects.mjs';
 
 const output = resolve('_site');
 const privateFeeds = new Set(['journal', 'workout'].map(name => resolve(`data/photos-${name}.json`)));
 await rm(output, { recursive: true, force: true });
 await mkdir(output);
-for (const path of ['index.html', '404.html', 'legacy-projects.mjs', 'style.css', 'transform.html', 'todos', 'internal', 'niall-fight', 'dist', 'img', 'audio', 'video', 'fonts', 'char', 'data']) {
+for (const path of ['index.html', '404.html', 'legacy-projects.mjs', 'style.css', 'transform.html', 'internal', 'niall-fight', 'dist', 'img', 'audio', 'video', 'fonts', 'char', 'data']) {
   await cp(path, resolve(output, path), { recursive: true, filter: source => !privateFeeds.has(resolve(source)) });
 }
 
@@ -25,6 +26,9 @@ for (const project of ['stealth-game', 'zen-garden', 'japanese', 'mrMoonhead', '
     filter: path => !['.git', '.github', 'node_modules', 'CNAME', '.DS_Store'].includes(basename(path)),
   });
 }
+
+// Publish the live Todos app against its existing shared Firebase lists.
+await packageTodos(resolve('.cache/linked-sites/Todos'), resolve(output, 'todos'));
 
 // Restore the missing icon stylesheet using the fonts already in MrMoonhead's source.
 await cp('site-overrides', output, { recursive: true });

@@ -52,6 +52,12 @@ jobs:
           ref: master
           path: .cache/linked-sites/kindness-website.com
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: maxbye3/Todos
+          ref: main
+          path: .cache/linked-sites/Todos
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 22
