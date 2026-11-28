@@ -1,5 +1,6 @@
 import { cp, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
+import { createHash } from 'node:crypto';
 
 export async function packageTodos(source, output) {
   for (const path of ['index.html', 'game/index.html', 'firebase-sync.js', 'manifest.webmanifest', 'icon.svg']) {
@@ -9,9 +10,17 @@ export async function packageTodos(source, output) {
     recursive: true,
     filter: path => !['.git', '.github', 'node_modules', 'CNAME', '.DS_Store'].includes(basename(path)),
   });
+  // Cache-bust the copied Firebase module when the upstream source changes.
+  const syncVersion = createHash('sha256').update(await readFile(resolve(output, 'firebase-sync.js'))).digest('hex').slice(0, 12);
   for (const path of ['index.html', 'game/index.html', 'manifest.webmanifest']) {
     const target = resolve(output, path);
     const content = await readFile(target, 'utf8');
-    await writeFile(target, content.replaceAll('/Todos/', '/todos/'));
+    let packaged = content.replaceAll('/Todos/', '/todos/');
+    if (path.endsWith('.html')) {
+      // Public copies never expose editing controls, including before Firebase loads.
+      packaged = packaged.replace('</head>', '<style>form.add,.drag-handle,.icon,.christmas-edit,.clear{display:none!important}.check{pointer-events:none;cursor:default}</style></head>');
+      packaged = packaged.replace(/(src="(?:\.\.\/)?firebase-sync\.js)"/g, `$1?v=${syncVersion}"`);
+    }
+    await writeFile(target, packaged);
   }
 }
