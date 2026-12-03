@@ -18,7 +18,7 @@ for (const name of ['journal', 'workout']) {
 }
 
 // These static projects share the domain, but keep their own assets and relative URLs.
-for (const project of ['stealth-game', 'zen-garden', 'japanese', 'mrMoonhead', 'kindness-website.com']) {
+for (const project of ['stealth-game', 'zen-garden', 'japanese', 'cal', 'mrMoonhead', 'kindness-website.com']) {
   const source = resolve('.cache/linked-sites', project);
   if (!(await stat(resolve(source, 'index.html'))).isFile()) throw new Error(`Missing linked site: ${project}`);
   await cp(source, resolve(output, project), {
