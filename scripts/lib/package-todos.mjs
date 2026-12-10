@@ -2,7 +2,7 @@ import { cp, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 
-export async function packageTodos(source, output) {
+export async function packageTodos(source, output, legacyOutput) {
   for (const path of ['index.html', 'game/index.html', 'firebase-sync.js', 'manifest.webmanifest', 'icon.svg']) {
     if (!(await stat(resolve(source, path))).isFile()) throw new Error(`Missing Todos file: ${path}`);
   }
@@ -19,8 +19,10 @@ export async function packageTodos(source, output) {
     if (path.endsWith('.html')) {
       // Public copies never expose editing controls, including before Firebase loads.
       packaged = packaged.replace('</head>', '<style>form.add,.drag-handle,.icon,.christmas-edit,.clear{display:none!important}.check{pointer-events:none;cursor:default}</style></head>');
-      packaged = packaged.replace(/(src="(?:\.\.\/)?firebase-sync\.js)"/g, `$1?v=${syncVersion}"`);
+      packaged = packaged.replace(/(src="(?:\.\.\/)?firebase-sync\.js)(?:\?[^\"]*)?"/g, `$1?v=${syncVersion}"`);
     }
     await writeFile(target, packaged);
   }
+  // Older installed shortcuts still launch at /Todos/ with a capital T.
+  if (legacyOutput) await cp(output, legacyOutput, { recursive: true });
 }
