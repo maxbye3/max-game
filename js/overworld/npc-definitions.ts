@@ -130,12 +130,10 @@ export const KATIE = defineNpc('katie', {
   itemGift: KATIE_ITEM,
 });
 
-// Mason is already drawn by map-characters.ts.
-export const MASON = defineNpc('mason', {
-  name: 'Mason',
+export const GARRETT = defineNpc('garrett', {
+  name: 'Garrett',
   x: 820,
   y: 570,
-  height: 69,
 });
 
 export const TALULAH = defineNpc('talulah', {
@@ -247,7 +245,7 @@ export const GEORGIA_NPC = defineNpc('georgia', {
   itemGift: GEORGIA_ITEM,
 });
 
-export const NPCS: readonly NpcDefinition[] = [ADAM, ED, MIKE, REI, MARINA_D, MADDY, SAM, RUBY, KATIE, MASON, TALULAH, OSCAR, OSH, INESSA, JU, BOCHRA, DAN, JOE, ALEX_S, KATY, GEORGIA_NPC, ALICE, CHRIS, LAURA, RAHLA, STEPHANIE, MICKY];
+export const NPCS: readonly NpcDefinition[] = [ADAM, ED, MIKE, REI, MARINA_D, MADDY, SAM, RUBY, KATIE, GARRETT, TALULAH, OSCAR, OSH, INESSA, JU, BOCHRA, DAN, JOE, ALEX_S, KATY, GEORGIA_NPC, ALICE, CHRIS, LAURA, RAHLA, STEPHANIE, MICKY];
 
 let adamFactIndex = 0;
 function nextAdamFact(): string {

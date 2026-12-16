@@ -4,7 +4,7 @@ import { decodeLoadedImage } from '../core/image-decoding.js';
 import { characterAsset, type CharacterId } from '../core/character-assets.js';
 import { samTargetId, samVictimOffset } from '../powers/sam/sam-power.js';
 import { isOscarEaten, oscarCharacterId } from '../powers/oscar/oscar-power.js';
-import { BOCHRA, CHRIS, DAN, INESSA, JU, LAURA, MADDY, MARINA_D, MICKY, OSH, RAHLA, RUBY, STEPHANIE, TALULAH } from './npc-definitions.js';
+import { BOCHRA, CHRIS, DAN, GARRETT, INESSA, JU, LAURA, MADDY, MARINA_D, MICKY, OSH, RAHLA, RUBY, STEPHANIE, TALULAH } from './npc-definitions.js';
 
 export interface MapCharacterDefinition {
   readonly id: CharacterId;
@@ -25,7 +25,7 @@ export const MAP_CHARACTER_DEFINITIONS: readonly MapCharacterDefinition[] = [
   { id: 'bochra', name: 'Bochra', source: characterAsset('bochra', 'mapSprite'), x: BOCHRA.x, y: BOCHRA.y, height: BOCHRA.height },
   { id: 'chris', name: 'Chris', source: characterAsset('chris', 'mapSprite'), x: CHRIS.x, y: CHRIS.y, height: CHRIS.height },
   { id: 'dan', name: 'Dan', source: characterAsset('dan', 'mapSprite'), x: DAN.x, y: DAN.y, height: DAN.height },
-  { id: 'garrett', name: 'Garrett', source: characterAsset('garrett', 'mapSprite'), x: 207, y: 750, height: 52 },
+  { id: 'garrett', name: GARRETT.name, source: characterAsset('garrett', 'mapSprite'), x: GARRETT.x, y: GARRETT.y, height: GARRETT.height },
   { id: 'inessa', name: INESSA.name, source: characterAsset('inessa', 'mapSprite'), x: INESSA.x, y: INESSA.y, height: INESSA.height },
   { id: 'joe', name: 'Joe', source: characterAsset('joe', 'mapSprite'), x: 1080, y: 1070, height: 52 },
   { id: 'ju', name: 'Ju', source: characterAsset('ju', 'mapSprite'), x: JU.x, y: JU.y, height: JU.height },
@@ -33,7 +33,6 @@ export const MAP_CHARACTER_DEFINITIONS: readonly MapCharacterDefinition[] = [
   { id: 'laura', name: LAURA.name, source: characterAsset('laura', 'mapSprite'), x: LAURA.x, y: LAURA.y, height: LAURA.height },
   { id: 'maddy', name: 'Maddy', source: characterAsset('maddy', 'mapSprite'), x: MADDY.x, y: MADDY.y, height: MADDY.height },
   { id: 'marina-d', name: 'Marina', source: characterAsset('marina-d', 'mapSprite'), x: MARINA_D.x, y: MARINA_D.y, height: MARINA_D.height },
-  { id: 'mason', name: 'Mason', source: characterAsset('mason', 'mapSprite'), x: 820, y: 570, height: 69 },
   { id: 'micky', name: MICKY.name, source: characterAsset('micky', 'mapSprite'), x: MICKY.x, y: MICKY.y, height: MICKY.height },
   { id: 'osh', name: OSH.name, source: characterAsset('osh', 'mapSprite'), x: OSH.x, y: OSH.y, height: OSH.height },
   { id: 'oscar', name: 'Oscar', source: characterAsset('oscar', 'mapSprite'), x: 636, y: 564, height: 52 },
