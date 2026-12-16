@@ -24,5 +24,12 @@ export async function packageTodos(source, output, legacyOutput) {
     await writeFile(target, packaged);
   }
   // Older installed shortcuts still launch at /Todos/ with a capital T.
-  if (legacyOutput) await cp(output, legacyOutput, { recursive: true });
+  // Case-insensitive volumes already stored that route in the canonical copy.
+  if (legacyOutput) {
+    const legacy = await stat(legacyOutput).catch(() => null);
+    const packaged = await stat(output);
+    if (!legacy || legacy.ino !== packaged.ino || legacy.dev !== packaged.dev) {
+      await cp(output, legacyOutput, { recursive: true });
+    }
+  }
 }
