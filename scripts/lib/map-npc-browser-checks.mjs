@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 
-const ids = ['dan', 'bochra', 'ju', 'chris', 'katy', 'marinaD', 'ruby', 'maddy', 'alexS', 'osh', 'inessa'];
+const ids = ['dan', 'bochra', 'ju', 'chris', 'katy', 'marinaD', 'ruby', 'maddy', 'alexS', 'osh'];
 const spot = ({x, y}) => ({x, y});
 
 export async function checkMapNpcPositions(browser, server, mainFixture) {
@@ -31,8 +31,10 @@ export async function checkMapNpcPositions(browser, server, mainFixture) {
         assert.equal(new Set(moving.map(npc => `${npc.x},${npc.y}`)).size, ids.length);
         if (fixed) assert.deepEqual(stationary, fixed, 'unlisted NPCs keep their positions');
         fixed = stationary;
-        for (const npc of moving) {
-          if (previous) assert.notDeepEqual(spot(npc), spot(previous.find(old => old.id === npc.id)), `${npc.name} moves on reload and after a room visit`);
+        const inessa = stationary.find(npc => npc.id === 'inessa');
+        assert.deepEqual(spot(inessa), {x:493, y:96}, 'Inessa stays on the north path');
+        for (const npc of [...moving, inessa]) {
+          if (previous && ids.includes(npc.id)) assert.notDeepEqual(spot(npc), spot(previous.find(old => old.id === npc.id)), `${npc.name} moves on reload and after a room visit`);
           if (npc.id !== 'katy' && npc.id !== 'alexS') {
             assert.deepEqual(spot(sprites.find(sprite => sprite.id === (npc.id === 'marinaD' ? 'marina-d' : npc.id))), spot(npc), 'sprite and dialogue positions agree');
           }

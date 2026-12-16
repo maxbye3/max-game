@@ -182,6 +182,13 @@ export const SAM_ITEM: GiftItem = {
   description: ITEM_DESCRIPTIONS['sam-item']!,
 };
 
+export const SUZANNE_ITEM: GiftItem = {
+  id: 'suzanne-item',
+  name: "Suzanne's crystals",
+  imageSource: characterAsset('suzanne', 'item'),
+  description: ITEM_DESCRIPTIONS['suzanne-item']!,
+};
+
 export const KATIE_ITEM: GiftItem = {
   id: 'katie-item',
   name: "Katie's item",
@@ -285,6 +292,7 @@ export const GIFT_ITEMS: readonly GiftItem[] = [
   ALICE_ITEM,
   CHRIS_ITEM,
   SAM_ITEM,
+  SUZANNE_ITEM,
   KATIE_ITEM,
   JU_ITEM,
   BOCHRA_ITEM,

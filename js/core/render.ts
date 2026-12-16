@@ -9,6 +9,7 @@ import { drawLucyGround, drawLucyWorld } from '../powers/lucy/lucy-power-render.
 import { drawKatieTerrain, drawKatieGround, drawKatieWorld } from '../powers/katie/katie-power-render.js';
 import { drawJulianTerrain, drawJulianGround, drawJulianWorld } from '../powers/julian/julian-power-render.js';
 import { drawJuTerrain, drawJuGround, drawJuWorld } from '../powers/ju/ju-power-render.js';
+import { drawSuzanneGround } from '../powers/suzanne/suzanne-power-render.js';
 import { drawJoeTerrain, drawJoeGround, drawJoeWorld } from '../powers/joe/joe-power-render.js';
 import { drawHelenGround, drawHelenTerrain, drawHelenWorld } from '../powers/helen/helen-power-render.js';
 import { drawGeorgiaGround, drawGeorgiaSky } from '../powers/georgia/georgia-power-render.js';
@@ -24,6 +25,7 @@ import { getCaveTheftCameraCenter, getCaveThief, getCaveThiefDialogue } from '..
 import { drawColander, hasCaveColander } from './colander.js';
 import { SCALE, WORLD_HEIGHT, WORLD_WIDTH } from './config.js';
 import { canvas, context } from './dom.js';
+import { playerCollidesAt } from './collision.js';
 import { getGymTimCutsceneDialogue } from '../interiors/gym-tim-cutscene.js';
 import { getHolePlayerTransform } from './hole.js';
 import { isPlayerTripping } from '../powers/katy/katy-power.js';
@@ -50,6 +52,7 @@ const SEAL_MODE = searchParams.has('seal');
 const LOG_PLAYER_POSITION = searchParams.has('debug-position');
 const NIALL_EXPLANATION_MARK_WIDTH = 26;
 const NIALL_EXPLANATION_MARK_HEIGHT = 21;
+const isCrystalGroundBlocked = (x: number, y: number): boolean => x < 0 || x >= WORLD_WIDTH || y < 0 || y >= WORLD_HEIGHT || playerCollidesAt(x, y);
 function logPlayerPosition(): void {
   const playerX = player.x.toFixed(1);
   const playerY = player.y.toFixed(1);
@@ -96,6 +99,7 @@ export function draw(time: number, worldTime = time): void {
   drawKatieGround(context, cameraX, cameraY, time);
   drawJulianGround(context, cameraX, cameraY, time);
   drawJuGround(context, cameraX, cameraY, time);
+  drawSuzanneGround(context, player, cameraX, cameraY, time, isCrystalGroundBlocked);
   drawJoeGround(context, cameraX, cameraY, time);
   drawHelenGround(context, cameraX, cameraY, time);
   drawOscarWorldBites(context, cameraX, cameraY, time);

@@ -5,6 +5,7 @@ import { ADAM_ITEM, ALEX_S_ITEM, ALICE_ITEM, BOCHRA_ITEM, CHRIS_ITEM, DAN_ITEM, 
 import { type Song } from '../interiors/music-library.js';
 import { CHARACTER_DIALOGUE_LINES } from '../generated/dialogues/index.js';
 import { MAP_NPC_POSITIONS } from './map-npc-positions.js';
+import { characterAsset } from '../core/character-assets.js';
 
 export interface NpcDefinition {
   readonly id: keyof typeof CHARACTER_DIALOGUE_LINES | 'alexS' | 'marinaD';
@@ -18,6 +19,7 @@ export interface NpcDefinition {
   readonly itemGift?: GiftItem;
   readonly songReward?: Song;
   readonly dialogueLines: readonly string[];
+  readonly voiceSource?: string;
   readonly getFixtureLine?: () => Promise<string>;
   readonly followUpLine?: () => string;
   // Said after the rotating greeting, every time the player walks up.
@@ -30,8 +32,8 @@ type NpcOptions = Omit<NpcDefinition, 'id' | 'dialogueLines' | 'width' | 'height
 
 function defineNpc(id: NpcDefinition['id'], { character, ...options }: NpcOptions): NpcDefinition {
   const key = character ?? id;
-  const dialogueLines = CHARACTER_DIALOGUE_LINES[key as keyof typeof CHARACTER_DIALOGUE_LINES];
-  if (!dialogueLines) throw new Error(`Missing dialogue for NPC: ${key}`);
+  const dialogueLines = CHARACTER_DIALOGUE_LINES[key as keyof typeof CHARACTER_DIALOGUE_LINES] ?? [];
+  if (!dialogueLines.length && !options.voiceSource) throw new Error(`Missing dialogue for NPC: ${key}`);
   return { id, width: 25, height: 52, interactionDistance: 58, dialogueLines, ...options };
 }
 
@@ -128,7 +130,7 @@ export const KATIE = defineNpc('katie', {
   itemGift: KATIE_ITEM,
 });
 
-// Mason and Meli are already drawn next to each other by map-characters.ts.
+// Mason is already drawn by map-characters.ts.
 export const MASON = defineNpc('mason', {
   name: 'Mason',
   x: 820,
@@ -136,11 +138,37 @@ export const MASON = defineNpc('mason', {
   height: 69,
 });
 
-export const MELI = defineNpc('meli', {
-  name: 'Meli',
+export const TALULAH = defineNpc('talulah', {
+  name: 'Talulah',
   x: 858,
   y: 570,
-  height: 69,
+});
+
+export const MICKY = defineNpc('micky', {
+  name: 'Micky',
+  x: 900,
+  y: 1008,
+});
+
+export const LAURA = defineNpc('laura', {
+  name: 'Laura',
+  x: 382,
+  y: 1127,
+  voiceSource: characterAsset('laura', 'dialogueAudio'),
+});
+
+export const RAHLA = defineNpc('rahla', {
+  name: 'Rahla',
+  x: 1172,
+  y: 478,
+  voiceSource: characterAsset('rahla', 'dialogueAudio'),
+});
+
+export const STEPHANIE = defineNpc('stephanie', {
+  name: 'Stephanie',
+  x: 840,
+  y: 381,
+  height: 46,
 });
 
 // Oscar is already drawn by map-characters.ts.
@@ -153,7 +181,8 @@ export const OSCAR = defineNpc('oscar', {
 
 export const INESSA = defineNpc('inessa', {
   name: 'Inessa',
-  ...MAP_NPC_POSITIONS.inessa,
+  x: 493,
+  y: 96,
   itemGift: INESSA_ITEM,
 });
 
@@ -218,7 +247,7 @@ export const GEORGIA_NPC = defineNpc('georgia', {
   itemGift: GEORGIA_ITEM,
 });
 
-export const NPCS: readonly NpcDefinition[] = [ADAM, ED, MIKE, REI, MARINA_D, MADDY, SAM, RUBY, KATIE, MASON, MELI, OSCAR, OSH, INESSA, JU, BOCHRA, DAN, JOE, ALEX_S, KATY, GEORGIA_NPC, ALICE, CHRIS];
+export const NPCS: readonly NpcDefinition[] = [ADAM, ED, MIKE, REI, MARINA_D, MADDY, SAM, RUBY, KATIE, MASON, TALULAH, OSCAR, OSH, INESSA, JU, BOCHRA, DAN, JOE, ALEX_S, KATY, GEORGIA_NPC, ALICE, CHRIS, LAURA, RAHLA, STEPHANIE, MICKY];
 
 let adamFactIndex = 0;
 function nextAdamFact(): string {

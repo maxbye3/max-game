@@ -42,7 +42,7 @@ import { DiaryLabFeatures } from './diary-lab-features.js';
 import { JournalGalleryController } from './journal-gallery.js';
 import { DoughnutShopController } from './doughnut-shop.js';
 import { canvas, context, requireElement } from '../core/dom.js';
-import { GymNpcDialogueController } from './gym-npc-dialogue.js';
+import { GymNpcDialogueController, isStandardNpcDialogue, type GymNpcId } from './gym-npc-dialogue.js';
 import { GoodreadsReadingController } from './goodreads-reading.js';
 import { LetterboxdReviewsController } from './letterboxd-reviews.js';
 import { DirectionInputController } from '../core/input.js';
@@ -151,7 +151,7 @@ let previousTime = 0;
 let nearbyInteraction: InteractionKind | null = null;
 let noelDialogueOpen = false;
 
-const isCharacterInteraction = (interaction: InteractionKind | null): boolean => interaction === 'noel' || interaction === 'wheldon' || interaction === 'josh' || interaction === 'siblings' || interaction === 'lucy' || interaction === 'andy' || interaction === 'aliya' || interaction === 'julian' || interaction === 'tim' || interaction === 'kirin' || interaction === 'helen' || interaction === 'dad' || interaction === 'minnie' || interaction === 'buzz' || interaction === 'tigger' || interaction === 'socks';
+const isCharacterInteraction = (interaction: InteractionKind | null): boolean => isStandardNpcDialogue(interaction) || interaction === 'noel' || interaction === 'wheldon' || interaction === 'josh' || interaction === 'siblings' || interaction === 'lucy' || interaction === 'andy' || interaction === 'aliya' || interaction === 'helen' || interaction === 'dad' || interaction === 'minnie' || interaction === 'buzz' || interaction === 'tigger' || interaction === 'socks';
 const OSCAR_INTERIOR_TARGETS = INTERACTION_TARGETS
   .filter((interaction) => isCharacterInteraction(interaction.kind))
   .map((interaction) => ({ id: interaction.kind, x: interaction.x, y: interaction.y, height: 42 }));
@@ -426,7 +426,7 @@ function startMusicHouseDialogue(kind: 'andy' | 'aliya'): void {
   noelDialogue.hidden = false;
   interactionPrompt.hidden = true;
 }
-function startGymNpcDialogue(kind: 'julian' | 'tim' | 'kirin'): void {
+function startGymNpcDialogue(kind: GymNpcId): void {
   if (nearbyInteraction !== kind || noelDialogueOpen) return; input.releaseAll(); openNoelDialogue();
   const npc = gymNpcDialogue.start(kind, isCinemaInterior); beginDialogueAudio(npc.name, '../'); noelSpeaker.textContent = npc.name; noelDialogueProfile.src = npc.profileSource ?? ''; noelDialogueProfile.alt = npc.profileSource ? `${npc.name} profile` : ''; noelDialogueProfile.hidden = !npc.profileSource;
   noelDialogueQuestion.hidden = true; noelDialogueOptions.hidden = true; siblingsDialogueOptions.hidden = true; musicDialogueOptions.hidden = true; noelDialogue.hidden = false; interactionPrompt.hidden = true;
@@ -445,7 +445,7 @@ function activateNearbyInteraction(): void {
   else if (nearbyInteraction === 'andy' || nearbyInteraction === 'aliya') startMusicHouseDialogue(nearbyInteraction);
   else if (nearbyInteraction === 'lucy') startLucyDialogue();
   else if (nearbyInteraction === 'helen') startRoomCharacterDialogue('helen');
-  else if (nearbyInteraction === 'julian' || nearbyInteraction === 'tim' || nearbyInteraction === 'kirin') startGymNpcDialogue(nearbyInteraction);
+  else if (isStandardNpcDialogue(nearbyInteraction)) startGymNpcDialogue(nearbyInteraction);
   else if (nearbyInteraction === 'minnie' || nearbyInteraction === 'buzz' || nearbyInteraction === 'tigger' || nearbyInteraction === 'socks') startRoomCharacterDialogue(nearbyInteraction);
 }
 function bindControls(): void {
@@ -494,7 +494,7 @@ function bindControls(): void {
     if (nearbyInteraction === 'lucy') lucy?.next();
     else if (nearbyInteraction === 'helen') roomDialogue.next('helen');
     else if (nearbyInteraction === 'andy' || nearbyInteraction === 'aliya') musicHouseDialogue.next();
-    else if (nearbyInteraction === 'julian' || nearbyInteraction === 'tim' || nearbyInteraction === 'kirin') gymNpcDialogue.next();
+    else if (isStandardNpcDialogue(nearbyInteraction)) gymNpcDialogue.next();
     else if (nearbyInteraction === 'dad') dadDialogue.next();
     else if (nearbyInteraction === 'noel') roomDialogue.next('noel');
     else if (nearbyInteraction === 'wheldon') roomDialogue.next('wheldon');
@@ -558,7 +558,7 @@ function updateNearbyInteraction(): void {
     nearbyInteraction = target?.kind ?? null;
     if (nearbyInteraction !== previousInteraction && noelDialogueOpen) closeNoelDialogue();
     if (nearbyInteraction === 'dad' && previousInteraction !== 'dad') startDadDialogue();
-    if (nearbyInteraction === 'kirin' && previousInteraction !== 'kirin') startGymNpcDialogue('kirin');
+    if ((nearbyInteraction === 'kirin' || nearbyInteraction === 'jason') && nearbyInteraction !== previousInteraction) startGymNpcDialogue(nearbyInteraction);
     if (target) interactionPrompt.textContent = target.label;
     interactionPrompt.hidden = true;
     cinemaAudience?.update(player.x, player.y, noelDialogueOpen, target !== undefined);
@@ -608,7 +608,7 @@ function updateNearbyInteraction(): void {
   if (nextInteraction === 'lucy') { interactionPrompt.hidden = true; startLucyDialogue(); return; }
   if (nextInteraction === 'helen') { interactionPrompt.hidden = true; startRoomCharacterDialogue('helen'); return; }
   if (nextInteraction === 'andy' || nextInteraction === 'aliya') { interactionPrompt.hidden = true; startMusicHouseDialogue(nextInteraction); return; }
-  if (nextInteraction === 'julian' || nextInteraction === 'tim' || nextInteraction === 'kirin') { interactionPrompt.hidden = true; startGymNpcDialogue(nextInteraction); return; }
+  if (isStandardNpcDialogue(nextInteraction)) { interactionPrompt.hidden = true; startGymNpcDialogue(nextInteraction); return; }
   if (target) interactionPrompt.textContent = target.label;
   interactionPrompt.hidden = !target || noelDialogueOpen;
 }

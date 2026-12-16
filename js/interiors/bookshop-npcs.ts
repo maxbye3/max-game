@@ -9,8 +9,15 @@ export interface BookshopNpc {
   readonly height: number;
 }
 
-// Visual-only bookstore regulars. Their feet sit in open floor space around
-// the reading rug so they feel present without blocking shelves or the exit.
+export const BOOKSHOP_SUZANNE = {
+  id: 'suzanne',
+  source: `../${characterAsset('suzanne', 'mapSprite')}`,
+  x: 166,
+  y: 314,
+  width: 26,
+  height: 52,
+} as const satisfies BookshopNpc;
+
 export const BOOKSHOP_NPCS: readonly BookshopNpc[] = [
   {
     id: 'helen',
@@ -20,4 +27,5 @@ export const BOOKSHOP_NPCS: readonly BookshopNpc[] = [
     width: 47,
     height: 84,
   },
+  BOOKSHOP_SUZANNE,
 ];

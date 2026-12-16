@@ -21,6 +21,7 @@ import { niallSpeedSecondsLeft } from './niall/niall-speed-power.js';
 import { noelPowerSecondsLeft } from './noel/noel-power.js';
 import { oscarPowerSecondsLeft } from './oscar/oscar-power.js';
 import { samPowerSecondsLeft } from './sam/sam-power.js';
+import { suzannePowerSecondsLeft } from './suzanne/suzanne-power.js';
 import { timInputPowerSecondsLeft } from './tim/tim-input-power.js';
 import { reiPowerSecondsLeft } from './rei/rei-power.js';
 
@@ -49,6 +50,7 @@ export function isAnyPowerActive(now = performance.now()): boolean {
     noelPowerSecondsLeft(now) > 0 ||
     oscarPowerSecondsLeft(now) > 0 ||
     samPowerSecondsLeft(now) > 0 ||
+    suzannePowerSecondsLeft(now) > 0 ||
     timInputPowerSecondsLeft(now) > 0 ||
     reiPowerSecondsLeft('gravity', now) > 0 ||
     reiPowerSecondsLeft('sparkle', now) > 0;

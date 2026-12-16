@@ -20,6 +20,7 @@ export const RESURRECTION_CHARACTERS: readonly ResurrectionCharacter[] = [
   { id: 'chris', name: 'Chris', imageSource: characterAsset('chris', 'mapSprite') },
   { id: 'dan', name: 'Dan', imageSource: characterAsset('dan', 'mapSprite') },
   { id: 'ed', name: 'Ed', imageSource: characterAsset('ed', 'avatar') },
+  { id: 'garrett', name: 'Garrett', imageSource: characterAsset('garrett', 'mapSprite') },
   { id: 'georgia', name: 'Georgia', imageSource: characterAsset('georgia', 'mapSprite') },
   { id: 'helen', name: 'Helen', imageSource: characterAsset('helen', 'mapSprite') },
   { id: 'joe', name: 'Joe', imageSource: characterAsset('joe', 'mapSprite') },
@@ -31,8 +32,6 @@ export const RESURRECTION_CHARACTERS: readonly ResurrectionCharacter[] = [
   { id: 'lucy', name: 'Lucy', imageSource: characterAsset('lucy', 'mapSprite') },
   { id: 'maddy', name: 'Maddy', imageSource: characterAsset('maddy', 'mapSprite') },
   { id: 'marina', name: 'Marina D', imageSource: characterAsset('marina-d', 'mapSprite') },
-  { id: 'mason', name: 'Mason', imageSource: characterAsset('mason', 'mapSprite') },
-  { id: 'meli', name: 'Meli', imageSource: characterAsset('meli', 'mapSprite') },
   { id: 'mike', name: 'Mike', imageSource: characterAsset('mike', 'overworldAvatar') },
   { id: 'niall', name: 'Niall', imageSource: characterAsset('niall', 'avatar') },
   { id: 'noel', name: 'Noel', imageSource: characterAsset('noel', 'interiorAvatar') },
@@ -40,6 +39,7 @@ export const RESURRECTION_CHARACTERS: readonly ResurrectionCharacter[] = [
   { id: 'rei', name: 'Rei', imageSource: characterAsset('rei', 'overworldAvatar') },
   { id: 'sam', name: 'Sam', imageSource: characterAsset('sam', 'mapSprite') },
   { id: 'siblings', name: 'Siblings', imageSource: characterAsset('siblings', 'girlsSprite'), frame: [181, 16, 235, 176] },
+  { id: 'talulah', name: 'Talulah', imageSource: characterAsset('talulah', 'mapSprite') },
   { id: 'tim', name: 'Tim', imageSource: characterAsset('tim', 'mapSprite') },
 ];
 

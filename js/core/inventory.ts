@@ -45,6 +45,7 @@ import { activateAlexSPower, alexSPowerSecondsLeft, alexSThemeSecondsLeft } from
 import { openAlexResurrectionChoice, openAlexToastDialogue, updateAlexResurrectionUi } from '../powers/alex-s/alex-s-power-ui.js';
 import { characterAsset, characterAssetOrNull } from './character-assets.js';
 import { openKirinMovie } from '../powers/kirin/kirin-movie.js';
+import { activateSuzannePower, suzannePowerSecondsLeft, SUZANNE_POWER_DURATION } from '../powers/suzanne/suzanne-power.js';
 
 const ITEM_THEME_DURATION = 10_000;
 const KATY_THEME_SOURCE = characterAsset('katy', 'theme');
@@ -384,6 +385,12 @@ function renderGiftItems(): void {
         playItemTheme(LUCY_THEME_SOURCE, true);
         lucyPowerPendingReveal = true;
         setInventoryOpen(false);
+      } else if (item.id === 'suzanne-item') {
+        if (!hasGift(item)) return;
+        activateSuzannePower();
+        window.dispatchEvent(new Event('max-game:suzanne-power-activated'));
+        playItemTheme(characterAsset('suzanne', 'theme'), true, SUZANNE_POWER_DURATION);
+        setInventoryOpen(false);
       } else if (item.id === 'kirin-item') {
         stopPowerMusic();
         setInventoryOpen(false);
@@ -487,6 +494,7 @@ export function updatePowerups(frameTime: number): void {
   const teaSecondsLeft = maddyTeaSecondsLeft(now);
   const niallSecondsLeft = niallSpeedSecondsLeft();
   const samSecondsLeft = samPowerSecondsLeft(now);
+  const suzanneSecondsLeft = suzannePowerSecondsLeft(now);
   const timSecondsLeft = timInputPowerSecondsLeft(now);
   const oscarSecondsLeft = oscarPowerSecondsLeft(now);
   const andySecondsLeft = andyPowerSecondsLeft(now);
@@ -681,6 +689,10 @@ export function updatePowerups(frameTime: number): void {
     if (powerupStatus.hidden) powerupStatus.hidden = false;
   } else if (samSecondsLeft > 0) {
     const status = `Sam power ${samSecondsLeft.toFixed(1)}s`;
+    if (powerupStatus.textContent !== status) powerupStatus.textContent = status;
+    if (powerupStatus.hidden) powerupStatus.hidden = false;
+  } else if (suzanneSecondsLeft > 0) {
+    const status = `Crystals ${suzanneSecondsLeft.toFixed(1)}s`;
     if (powerupStatus.textContent !== status) powerupStatus.textContent = status;
     if (powerupStatus.hidden) powerupStatus.hidden = false;
   } else if (teaSecondsLeft > 0) {

@@ -19,6 +19,8 @@ import { withChrisPerformance } from '../chris/chris-power-render.js';
 import { withDanRiot } from '../dan/dan-power-render.js';
 import { withGeorgiaFlight } from '../georgia/georgia-power-render.js';
 import { withHelenExpansion } from '../helen/helen-power-render.js';
+import { withSuzanneEnergy } from '../suzanne/suzanne-power-render.js';
+import { isSuzannePowerActive } from '../suzanne/suzanne-power.js';
 
 import { isSamPowerActive } from '../sam/sam-power.js';
 import { isReiPowerActive } from '../rei/rei-power.js';
@@ -59,6 +61,7 @@ const powers: readonly { active: (now: number) => boolean; wrap: PowerWrapper }[
   { active: isNoelPowerActive, wrap: (context, x, y, height, id, draw, now) => withNoelContract(context, x, y, height, id, draw, now) },
   { active: isKatiePowerActive, wrap: (context, x, y, height, id, draw, now) => withKatieBreak(context, x, y, height, id, draw, now) },
   { active: isTimInputPowerActive, wrap: (context, x, y, height, id, draw, now) => withTimContradiction(context, x, y, height, id, draw, now) },
+  { active: isSuzannePowerActive, wrap: withSuzanneEnergy },
 ];
 let checkedAt = -1;
 let activePowers: typeof powers = [];

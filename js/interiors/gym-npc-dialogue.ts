@@ -1,8 +1,10 @@
 import { JULIAN_DIALOGUE_LINES } from '../generated/dialogues/julian-dialogue.js';
 import { TIM_DIALOGUE_LINES } from '../generated/dialogues/tim-dialogue.js';
 import { KIRIN_DIALOGUE_LINES } from '../generated/dialogues/kirin-dialogue.js';
+import { JASON_DIALOGUE_LINES } from '../generated/dialogues/jason-dialogue.js';
+import { SUZANNE_DIALOGUE_LINES } from '../generated/dialogues/suzanne-dialogue.js';
 import { KIRIN_ITEM } from '../core/inventory-gifts.js';
-import { addGift, hasGift, JULIAN_ITEM, nextGiftLine, TIM_ITEM, type GiftItem } from '../core/inventory-gifts.js';
+import { addGift, hasGift, JULIAN_ITEM, nextGiftLine, SUZANNE_ITEM, TIM_ITEM, type GiftItem } from '../core/inventory-gifts.js';
 import { nextDialogueVisitIndex } from '../core/dialogue-visit.js';
 import { WorkoutGalleryController } from './workout-gallery.js';
 import { characterAsset } from '../core/character-assets.js';
@@ -10,17 +12,21 @@ import { getTimCinemaDialogue, type TimCinemaDialogue } from '../characters/tim/
 import { isAlexPlayer } from '../core/player-character.js';
 import { createGameAudio } from '../core/audio-mute.js';
 
-export type GymNpcId = 'julian' | 'tim' | 'kirin';
+export type GymNpcId = 'julian' | 'tim' | 'kirin' | 'jason' | 'suzanne';
 
 interface GymNpcChat {
   readonly id: GymNpcId;
   readonly name: string;
   readonly dialogueLines: readonly string[];
   readonly profileSource?: string;
-  readonly item: GiftItem;
+  readonly item?: GiftItem;
 }
 
 const GYM_NPC_CHATS: Record<GymNpcId, GymNpcChat> = {
+  jason: {
+    id: 'jason', name: 'Jason', dialogueLines: JASON_DIALOGUE_LINES,
+    profileSource: `../${characterAsset('jason', 'profile')}`,
+  },
   kirin: {
     id: 'kirin', name: 'Kirin', dialogueLines: KIRIN_DIALOGUE_LINES,
     profileSource: `../${characterAsset('kirin', 'profile')}`, item: KIRIN_ITEM,
@@ -29,11 +35,19 @@ const GYM_NPC_CHATS: Record<GymNpcId, GymNpcChat> = {
     id: 'julian', name: 'Julian', dialogueLines: JULIAN_DIALOGUE_LINES,
     item: JULIAN_ITEM,
   },
+  suzanne: {
+    id: 'suzanne', name: 'Suzanne', dialogueLines: SUZANNE_DIALOGUE_LINES,
+    profileSource: `../${characterAsset('suzanne', 'profile')}`, item: SUZANNE_ITEM,
+  },
   tim: {
     id: 'tim', name: 'Tim', dialogueLines: TIM_DIALOGUE_LINES,
     profileSource: `../${characterAsset('tim', 'profile')}`, item: TIM_ITEM,
   },
 };
+
+export function isStandardNpcDialogue(id: string | null): id is GymNpcId {
+  return id !== null && Object.prototype.hasOwnProperty.call(GYM_NPC_CHATS, id);
+}
 
 export class GymNpcDialogueController {
   private active: GymNpcChat | null = null;
@@ -68,7 +82,7 @@ export class GymNpcDialogueController {
     this.active = npc;
     this.cinemaDialogue = id === 'tim' && atCinema ? getTimCinemaDialogue() : null;
     this.lineIndex = this.cinemaDialogue ? 0 : nextDialogueVisitIndex(npc.id, npc.dialogueLines.length);
-    this.pendingGiftLine = this.cinemaDialogue || hasGift(npc.item) ? null : nextGiftLine();
+    this.pendingGiftLine = this.cinemaDialogue || !npc.item || hasGift(npc.item) ? null : nextGiftLine();
     this.journalOfferPending = id === 'julian' && isAlexPlayer() && this.pendingGiftLine !== null;
     if (this.journalOptions) this.journalOptions.hidden = true;
     this.workoutGallery.hide();
@@ -135,7 +149,7 @@ export class GymNpcDialogueController {
   }
 
   private giveGift(): void {
-    if (!this.active || !this.pendingGiftLine) return;
+    if (!this.active?.item || !this.pendingGiftLine) return;
     if (this.journalOptions) this.journalOptions.hidden = true;
     this.line.textContent = this.pendingGiftLine;
     this.pendingGiftLine = null;

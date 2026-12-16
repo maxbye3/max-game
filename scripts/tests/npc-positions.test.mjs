@@ -12,8 +12,10 @@ await withGameTest(async ({ loadModule }) => {
     `);
     let previous = await load();
     const ids = Object.keys(previous.MAP_NPC_POSITIONS);
-    assert.deepEqual(ids.sort(), ['alexS', 'bochra', 'chris', 'dan', 'inessa', 'ju', 'katy', 'maddy', 'marinaD', 'osh', 'ruby']);
+    assert.deepEqual(ids.sort(), ['alexS', 'bochra', 'chris', 'dan', 'ju', 'katy', 'maddy', 'marinaD', 'osh', 'ruby']);
     const fixed = previous.NPCS.filter(npc => !ids.includes(npc.id)).map(({id, x, y}) => ({id, x, y}));
+    assert.deepEqual(fixed.find(npc => npc.id === 'inessa'), {id: 'inessa', x: 493, y: 96});
+    assert.equal(previous.playerCollidesAt(493, 96), false, 'Inessa stands on the walkable north path');
     assert.equal(window.sessionStorage.getItem('max-game:map-npc-layout'), null, 'importing NPCs alone does not count as an overworld visit');
 
     for (let visit = 0; visit < 24; visit++) {

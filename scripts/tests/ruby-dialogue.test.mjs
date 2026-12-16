@@ -8,7 +8,7 @@ await withGameTest(async ({ loadModule, element, values }) => {
   const click = selector => element(selector).listeners.get('click')();
   const next = () => click('#npc-dialogue-next');
   const leave = () => npcs.updateNpcInteractions(-100, -100);
-  const approach = () => npcs.updateNpcInteractions(npcs.RUBY.x + 20, npcs.RUBY.y);
+  const approach = () => npcs.updateNpcInteractions(npcs.RUBY.x, npcs.RUBY.y);
   const line = () => element('#npc-dialogue-line').textContent;
 
   for (const accept of [false, true]) for (const songOwned of [false, true]) {

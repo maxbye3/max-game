@@ -13,7 +13,7 @@ import { webImageSource } from '../core/web-images.js';
 import { loadInteriorImage } from './interior-image-loading.js';
 import { interiorBackgroundSource, interiorRenderAssets } from './render-assets.js';
 import { CINEMA_FILM_SOURCE } from '../generated/interiors/cinema-film.generated.js';
-import type { InteriorScene } from './interior-scenes.js';
+import { CINEMA_JASON, type InteriorScene } from './interior-scenes.js';
 export function createInteriorAssets(scene: InteriorScene, SEAL_MODE: boolean, wheldonPlayer: boolean, ghostWheldonPlayer: boolean) {
   const isDiaryLabInterior = scene.kind === 'diaryLab';
   const isMusicShopInterior = scene.kind === 'musicShop';
@@ -51,6 +51,7 @@ export function createInteriorAssets(scene: InteriorScene, SEAL_MODE: boolean, w
   const cinemaNpcs = isCinemaInterior ? [
     { id: 'dad', source: `../${characterAsset('dad', 'avatar')}`, x: 398, y: 462, width: 48, height: 72, image: new Image() },
     { id: 'kirin', source: `../${characterAsset('kirin', 'mapSprite')}`, x: 115, y: 535, width: 52, height: 80, image: new Image() },
+    { id: 'jason', source: `../${characterAsset('jason', 'mapSprite')}`, ...CINEMA_JASON, image: new Image() },
   ] : [];
   interior.fetchPriority = 'high';
   spriteSheet.fetchPriority = 'high';

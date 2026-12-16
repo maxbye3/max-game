@@ -19,8 +19,6 @@ const CHARACTERS = [
   ['lucy', 'char/lucy/player/avatar.png'],
   ['maddy', 'char/maddy/avatar.png'],
   ['marina-d', 'char/marina-d/player/avatar.png'],
-  ['mason', 'char/mason/player/avatar.png'],
-  ['meli', 'char/meli/player/avatar.png'],
   ['noel', 'char/noel/player/avatar.png'],
   ['oscar', 'char/oscar/avatar.png'],
   ['sam', 'char/sam/avatar.png'],

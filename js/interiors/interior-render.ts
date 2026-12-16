@@ -11,6 +11,7 @@ import { drawLucyGround, drawLucyWorld } from '../powers/lucy/lucy-power-render.
 import { drawKatieTerrain, drawKatieGround, drawKatieWorld } from '../powers/katie/katie-power-render.js';
 import { drawJulianTerrain, drawJulianGround, drawJulianWorld } from '../powers/julian/julian-power-render.js';
 import { drawJuTerrain, drawJuGround, drawJuWorld } from '../powers/ju/ju-power-render.js';
+import { drawSuzanneGround } from '../powers/suzanne/suzanne-power-render.js';
 import { drawJoeTerrain, drawJoeGround, drawJoeWorld } from '../powers/joe/joe-power-render.js';
 import { drawHelenGround, drawHelenTerrain, drawHelenWorld } from '../powers/helen/helen-power-render.js';
 import { drawGeorgiaGround, drawGeorgiaSky } from '../powers/georgia/georgia-power-render.js';
@@ -66,6 +67,7 @@ export function createInteriorRenderer(options: InteriorRenderOptions): (timeMs:
   const { scene, player, collision, interior, collisionMask, doorOverlay, spriteSheet, noelSprite, gardenPanda, diaryRoomNpcs, joshSprite, siblingsSprite, musicDjMachine, gymGloves, bookshopNpcs, musicHouseNpcs, gymNpcs, cinemaNpcs, timCinemaSeat, caveSiblings, lucy, interiorDoors } = options;
   const SEAL_MODE = options.sealMode;
   const WORLD_WIDTH = scene.width; const WORLD_HEIGHT = scene.height;
+  const isCrystalGroundBlocked = (x: number, y: number): boolean => collision.isBlocked(x, y);
   const VIEW_SCALE = 1; const PLAYER_SCALE = 2;
   const isCaveInterior = scene.kind === 'cave';
   const transformedCave = isCaveInterior && hasCaveTransformation(); const isDiaryLabInterior = scene.kind === 'diaryLab';
@@ -153,6 +155,7 @@ export function createInteriorRenderer(options: InteriorRenderOptions): (timeMs:
     drawKatieGround(context, cameraX, cameraY, timeMs, scaleX, scaleY);
     drawJulianGround(context, cameraX, cameraY, timeMs, scaleX, scaleY);
     drawJuGround(context, cameraX, cameraY, timeMs, scaleX, scaleY);
+    drawSuzanneGround(context, player, cameraX, cameraY, timeMs, isCrystalGroundBlocked, scaleX, scaleY);
     drawJoeGround(context, cameraX, cameraY, timeMs, scaleX, scaleY);
     drawHelenGround(context, cameraX, cameraY, timeMs, scaleX, scaleY);
     drawReiGround(context, cameraX, cameraY, timeMs, scaleX, scaleY);

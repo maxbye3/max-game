@@ -30,7 +30,7 @@ function notifyAudioFocusChanged(): void {
 }
 
 /** Marks a conversation as active so world ambience can be mixed underneath it. */
-export function beginDialogueAudio(name?: string, prefix = ''): void {
+export function beginDialogueAudio(name?: string, prefix = '', voiceSource?: string): void {
   recordPersonSpokenTo(name);
   addAndyDialogueReply();
   dialogueAudioSession += 1;
@@ -38,8 +38,8 @@ export function beginDialogueAudio(name?: string, prefix = ''): void {
   cancelThemeStop();
   dialogueHasAudioFocus = true;
   dialogueSpeaker = name?.trim().toLowerCase() ?? null;
-  theme.loop = dialogueSpeaker !== 'kirin';
-  const source = name && !hasPowerAudioFocus() ? themeSourceFor(name) : null;
+  theme.loop = !voiceSource && dialogueSpeaker !== 'kirin';
+  const source = voiceSource ?? (name && !hasPowerAudioFocus() ? themeSourceFor(name) : null);
   if (!source) {
     theme.pause();
     theme.removeAttribute('src');
@@ -84,7 +84,7 @@ export function hasDialogueAudioFocus(name?: string): boolean {
 }
 
 export function bindPowerDialogueDismissal(closeDialogue: () => void): void {
-  for (const name of ['osh', 'inessa', 'ed', 'alice', 'chris', 'dan', 'georgia', 'helen', 'joe', 'ju', 'julian', 'katie', 'kirin', 'lucy', 'oscar', 'tim', 'sam', 'rei', 'noel', 'mike']) {
+  for (const name of ['osh', 'inessa', 'ed', 'alice', 'chris', 'dan', 'georgia', 'helen', 'joe', 'ju', 'julian', 'katie', 'kirin', 'lucy', 'oscar', 'tim', 'sam', 'rei', 'noel', 'mike', 'suzanne']) {
     window.addEventListener(`max-game:${name}-power-activated`, closeDialogue);
   }
 }

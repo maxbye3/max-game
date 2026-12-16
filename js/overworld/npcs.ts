@@ -414,7 +414,7 @@ function showDialogueLine(npc: NpcDefinition): void {
   currentDialogueLineIndex = npc.id === 'rei' ? 0 : nextDialogueIndex(npc);
   dialogueLine.textContent = lines[currentDialogueLineIndex] ?? '';
   dialogueProgress.textContent = `${currentDialogueLineIndex + 1}/${lines.length}`;
-  dialogueProgress.hidden = false;
+  dialogueProgress.hidden = lines.length === 0;
 }
 
 function openDialogue(npc: NpcDefinition): void {
@@ -427,7 +427,7 @@ function openDialogue(npc: NpcDefinition): void {
   aliceOptions.hidden = true;
   rubyOptions.hidden = true;
   prependPlayerReaction(dialogueLine);
-  beginDialogueAudio(npc.id === 'maddy' || npc.id === 'adam' ? undefined : npc.name);
+  beginDialogueAudio(npc.id === 'maddy' || npc.id === 'adam' ? undefined : npc.name, '', npc.voiceSource);
   activeNpc = npc;
   if (npc.id === 'ed') void refreshLetterboxdReviews('data/letterboxd-reviews.json');
   dialogueSession += 1;
@@ -538,6 +538,7 @@ export function setupNpcInteractions(): void {
   window.addEventListener('max-game:oscar-power-activated', closeDialogue);
   window.addEventListener('max-game:tim-power-activated', closeDialogue);
   window.addEventListener('max-game:sam-power-activated', closeDialogue);
+  window.addEventListener('max-game:suzanne-power-activated', closeDialogue);
   window.addEventListener('max-game:rei-power-activated', closeDialogue);
   window.addEventListener('max-game:noel-power-activated', closeDialogue);
   window.addEventListener('max-game:mike-power-activated', closeDialogue);
