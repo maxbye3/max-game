@@ -30,6 +30,11 @@ for (const project of ['stealth-game', 'zen-garden', 'japanese', 'cal', 'pomodor
 // Publish the live Todos app against its existing shared Firebase lists.
 await packageTodos(resolve('.cache/linked-sites/Todos'), resolve(output, 'todos'), resolve(output, 'Todos'));
 
+// Publish only the Health frontend. Sync and Firebase deployment files stay in its repository.
+const healthFrontend = resolve('.cache/linked-sites/health/site');
+if (!(await stat(resolve(healthFrontend, 'index.html'))).isFile()) throw new Error('Missing linked site: health');
+await cp(healthFrontend, resolve(output, 'health'), {recursive: true});
+
 // Restore the missing icon stylesheet using the fonts already in MrMoonhead's source.
 await cp('site-overrides', output, { recursive: true });
 
