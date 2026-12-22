@@ -2,9 +2,8 @@ import { JULIAN_DIALOGUE_LINES } from '../generated/dialogues/julian-dialogue.js
 import { TIM_DIALOGUE_LINES } from '../generated/dialogues/tim-dialogue.js';
 import { KIRIN_DIALOGUE_LINES } from '../generated/dialogues/kirin-dialogue.js';
 import { JASON_DIALOGUE_LINES } from '../generated/dialogues/jason-dialogue.js';
-import { SUZANNE_DIALOGUE_LINES } from '../generated/dialogues/suzanne-dialogue.js';
 import { KIRIN_ITEM } from '../core/inventory-gifts.js';
-import { addGift, hasGift, JULIAN_ITEM, nextGiftLine, SUZANNE_ITEM, TIM_ITEM, type GiftItem } from '../core/inventory-gifts.js';
+import { addGift, hasGift, JULIAN_ITEM, nextGiftLine, TIM_ITEM, type GiftItem } from '../core/inventory-gifts.js';
 import { nextDialogueVisitIndex } from '../core/dialogue-visit.js';
 import { WorkoutGalleryController } from './workout-gallery.js';
 import { characterAsset } from '../core/character-assets.js';
@@ -12,7 +11,7 @@ import { getTimCinemaDialogue, type TimCinemaDialogue } from '../characters/tim/
 import { isAlexPlayer } from '../core/player-character.js';
 import { createGameAudio } from '../core/audio-mute.js';
 
-export type GymNpcId = 'julian' | 'tim' | 'kirin' | 'jason' | 'suzanne';
+export type GymNpcId = 'julian' | 'tim' | 'kirin' | 'jason';
 
 interface GymNpcChat {
   readonly id: GymNpcId;
@@ -34,10 +33,6 @@ const GYM_NPC_CHATS: Record<GymNpcId, GymNpcChat> = {
   julian: {
     id: 'julian', name: 'Julian', dialogueLines: JULIAN_DIALOGUE_LINES,
     item: JULIAN_ITEM,
-  },
-  suzanne: {
-    id: 'suzanne', name: 'Suzanne', dialogueLines: SUZANNE_DIALOGUE_LINES,
-    profileSource: `../${characterAsset('suzanne', 'profile')}`, item: SUZANNE_ITEM,
   },
   tim: {
     id: 'tim', name: 'Tim', dialogueLines: TIM_DIALOGUE_LINES,

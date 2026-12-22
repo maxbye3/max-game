@@ -1,7 +1,7 @@
 import { ADAM_FACTS } from '../characters/adam/adam-facts.js';
 import { GEORGIA, georgiaState } from '../characters/georgia/georgia.js';
 import { getNextArsenalFixtureDialogue } from '../characters/ed/arsenal-fixture.js';
-import { ADAM_ITEM, ALEX_S_ITEM, ALICE_ITEM, BOCHRA_ITEM, CHRIS_ITEM, DAN_ITEM, ED_ITEM, GEORGIA_ITEM, INESSA_ITEM, JOE_ITEM, JU_ITEM, KATIE_ITEM, OSH_ITEM, OSCAR_ITEM, SAM_ITEM, type GiftItem, GIFT_ITEMS } from '../core/inventory-gifts.js';
+import { ADAM_ITEM, ALEX_S_ITEM, ALICE_ITEM, BOCHRA_ITEM, CHRIS_ITEM, DAN_ITEM, ED_ITEM, GEORGIA_ITEM, INESSA_ITEM, JOE_ITEM, JU_ITEM, KATIE_ITEM, OSH_ITEM, OSCAR_ITEM, SAM_ITEM, SUZANNE_ITEM, type GiftItem, GIFT_ITEMS } from '../core/inventory-gifts.js';
 import { type Song } from '../interiors/music-library.js';
 import { CHARACTER_DIALOGUE_LINES } from '../generated/dialogues/index.js';
 import { MAP_NPC_POSITIONS } from './map-npc-positions.js';
@@ -148,11 +148,17 @@ export const MICKY = defineNpc('micky', {
   y: 1008,
 });
 
-export const LAURA = defineNpc('laura', {
-  name: 'Laura',
+export const SAMUEL = defineNpc('samuel', {
+  name: 'Samuel',
   x: 382,
   y: 1127,
-  voiceSource: characterAsset('laura', 'dialogueAudio'),
+});
+
+export const SUZANNE = defineNpc('suzanne', {
+  name: 'Suzanne',
+  x: 313,
+  y: 894,
+  itemGift: SUZANNE_ITEM,
 });
 
 export const RAHLA = defineNpc('rahla', {
@@ -245,7 +251,7 @@ export const GEORGIA_NPC = defineNpc('georgia', {
   itemGift: GEORGIA_ITEM,
 });
 
-export const NPCS: readonly NpcDefinition[] = [ADAM, ED, MIKE, REI, MARINA_D, MADDY, SAM, RUBY, KATIE, GARRETT, TALULAH, OSCAR, OSH, INESSA, JU, BOCHRA, DAN, JOE, ALEX_S, KATY, GEORGIA_NPC, ALICE, CHRIS, LAURA, RAHLA, STEPHANIE, MICKY];
+export const NPCS: readonly NpcDefinition[] = [ADAM, ED, MIKE, REI, MARINA_D, MADDY, SAM, RUBY, KATIE, GARRETT, TALULAH, OSCAR, OSH, INESSA, JU, BOCHRA, DAN, JOE, ALEX_S, KATY, GEORGIA_NPC, ALICE, CHRIS, SAMUEL, RAHLA, STEPHANIE, MICKY, SUZANNE];
 
 let adamFactIndex = 0;
 function nextAdamFact(): string {

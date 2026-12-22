@@ -43,13 +43,12 @@ import {
   MANSION_COLLISION_ROWS,
 } from '../generated/interiors/mansion-collision-mask.js';
 import { isTimAtCinema, isTimAtMusicShop } from '../characters/tim/tim-location.js';
-import { BOOKSHOP_SUZANNE } from './bookshop-npcs.js';
 import type { CharityNpc } from './charity-dialogue.js';
 
 export const CINEMA_JASON = { x: 176, y: 570, width: 36, height: 62 } as const;
 
 export type InteriorKind = 'diaryLab' | 'plantRoom' | 'cinema' | 'musicShop' | 'gym' | 'bookshop' | 'mansion' | 'cave' | 'artStudio' | 'doughnutShop' | 'charity';
-export type InteractionKind = CharityNpc | 'noel' | 'wheldon' | 'josh' | 'diary' | 'experiments' | 'colander' | 'siblings' | 'andy' | 'aliya' | 'lucy' | 'julian' | 'tim' | 'kirin' | 'jason' | 'helen' | 'suzanne' | 'dad' | 'minnie' | 'buzz' | 'tigger' | 'socks';
+export type InteractionKind = CharityNpc | 'noel' | 'wheldon' | 'josh' | 'diary' | 'experiments' | 'colander' | 'siblings' | 'andy' | 'aliya' | 'lucy' | 'julian' | 'tim' | 'kirin' | 'jason' | 'helen' | 'dad' | 'minnie' | 'buzz' | 'tigger' | 'socks';
 
 export interface InteriorDoor {
   readonly triggerX: number;
@@ -409,7 +408,6 @@ export function getInteriorScene(enteredDoor: string | null): InteriorScene {
       doors: BOOKSHOP_DOORS,
       interactions: [
         { kind: 'helen', label: 'Talk to Helen', x: 350, y: 505, distance: 110 },
-        { kind: 'suzanne', label: 'Talk to Suzanne', x: BOOKSHOP_SUZANNE.x, y: BOOKSHOP_SUZANNE.y, distance: 58 },
       ],
       playerStart: { x: 256, y: 560 },
     };
