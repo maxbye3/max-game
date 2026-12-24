@@ -1,6 +1,30 @@
 {
-  "updatedAt": "2026-12-17T01:23:59.794Z",
+  "updatedAt": "2026-12-24T16:39:30.968Z",
   "reviews": [
+    {
+      "title": "Memory of Princess Mumbi",
+      "year": "2025",
+      "poster": "https://a.ltrbxd.com/resized/film-poster/1/3/9/5/8/8/6/1395886-memory-of-princess-mumbi-0-600-0-900-crop.jpg?v=c2830faab2",
+      "rating": 4.5,
+      "review": "A mockumentary set in what is pretty much wakanda directed by Wes Anderson and he's pretending the film is made by AI and Ghibli. Incredible treat.",
+      "url": "https://letterboxd.com/maxbye/film/memory-of-princess-mumbi/"
+    },
+    {
+      "title": "Sato and Sato",
+      "year": "2025",
+      "poster": "https://a.ltrbxd.com/resized/film-poster/1/3/2/6/7/8/2/1326782-sato-and-sato-0-600-0-900-crop.jpg?v=096cc19490",
+      "rating": 3.5,
+      "review": "Extremely unlikeable person does something extremely unlikeable. Very thought provoking and beautifully cast and set.",
+      "url": "https://letterboxd.com/maxbye/film/sato-and-sato/"
+    },
+    {
+      "title": "Crime 101",
+      "year": "2026",
+      "poster": "https://a.ltrbxd.com/resized/film-poster/1/0/5/8/1/3/2/1058132-crime-101-0-600-0-900-crop.jpg?v=eaba4b3224",
+      "rating": 2.5,
+      "review": "Incredibly stacked cast do absolutely nothing. Cool car chase.",
+      "url": "https://letterboxd.com/maxbye/film/crime-101/"
+    },
     {
       "title": "Some Kind of Heaven",
       "year": "2020",
@@ -56,30 +80,6 @@
       "rating": 4,
       "review": "Very very cool film. I really enjoyed it. It was a great ride and love the nods to the game. I didn't think it had the ingenuity of Weapons but it was like a really good roller coaster and I had a really good time. Ending was lol.",
       "url": "https://letterboxd.com/maxbye/film/resident-evil-2026/"
-    },
-    {
-      "title": "Ghost Elephants",
-      "year": "2025",
-      "poster": "https://a.ltrbxd.com/resized/film-poster/1/3/2/9/4/0/3/1329403-ghost-elephants-0-600-0-900-crop.jpg?v=9f0ca4d669",
-      "rating": 4,
-      "review": "God I love a herzhog documentary just the journey, the strangeness (in labs vs. on the plains), the music and arm chair travel to such a African mysticism and royalty vs. an inside look behind the Smithsonian at DC. Top stuff as always from Herzhog.",
-      "url": "https://letterboxd.com/maxbye/film/ghost-elephants/"
-    },
-    {
-      "title": "Send Help",
-      "year": "2026",
-      "poster": "https://a.ltrbxd.com/resized/film-poster/1/0/8/4/1/1/7/1084117-send-help-0-600-0-900-crop.jpg?v=9d8917c355",
-      "rating": 4,
-      "review": "Very fun. Sam Raimi still got it. Great acting and some great survival tips. And funny! And gross!",
-      "url": "https://letterboxd.com/maxbye/film/send-help/"
-    },
-    {
-      "title": "F1",
-      "year": "2025",
-      "poster": "https://a.ltrbxd.com/resized/film-poster/8/1/7/9/7/7/817977-f1-the-movie-0-600-0-900-crop.jpg?v=f5ae2b99b9",
-      "rating": 2.5,
-      "review": "I do love my Bruckheimer films but this was extremely forgettable. Hilarious cameos. Some of the writing was super cringe. Most dadcore thing I've seen all year bar Reacher.",
-      "url": "https://letterboxd.com/maxbye/film/f1/"
     }
   ]
 }
