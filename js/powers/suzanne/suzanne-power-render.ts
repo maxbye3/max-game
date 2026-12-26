@@ -1,5 +1,5 @@
 import { drawTerrainMesh } from '../shared/terrain-mesh.js';
-import { getSuzanneEruption, isSuzannePowerActive, suzannePowerElapsed, suzannePowerSecondsLeft } from './suzanne-power.js';
+import { isSuzannePowerActive, suzannePowerElapsed, suzannePowerSecondsLeft, SUZANNE_CLUSTERS } from './suzanne-power.js';
 
 type Vertex = readonly [number, number];
 const AMETHYST = ['#9562cc', '#d09aff', '#f6ddff'] as const;
@@ -8,6 +8,7 @@ const SHOCKWAVE_DELAYS = [0, 330, 700];
 const SHOCKWAVE_SPEED = 0.27;
 const SHOCKWAVE_DURATION = 1700;
 let scenery: HTMLCanvasElement | null = null;
+const field = { x: 0, y: 0, scaleX: 1, scaleY: 1 };
 
 function facet(context: CanvasRenderingContext2D, color: string, first: Vertex, ...vertices: Vertex[]): void {
   context.fillStyle = color;
@@ -113,19 +114,24 @@ export function drawSuzanneGround(
   if (!isSuzannePowerActive(now)) return;
   const elapsed = suzannePowerElapsed(now);
   const alpha = Math.min(1, suzannePowerSecondsLeft(now) * 2);
-  const { origin, clusters } = getSuzanneEruption(player, isBlocked);
-  refractTerrain(context, origin.x - cameraX, origin.y - cameraY, elapsed, Math.min(1, elapsed / 160) * alpha, scaleX, scaleY);
+  field.x = player.x - cameraX;
+  field.y = player.y - cameraY;
+  field.scaleX = scaleX;
+  field.scaleY = scaleY;
+  refractTerrain(context, field.x, field.y, elapsed, Math.min(1, elapsed / 160) * alpha, scaleX, scaleY);
 
   context.save();
   context.scale(scaleX, scaleY);
   const width = context.canvas.width / scaleX;
   const height = context.canvas.height / scaleY;
-  for (const cluster of clusters) {
+  for (const cluster of SUZANNE_CLUSTERS) {
     const age = elapsed - cluster.delay;
     if (age <= 0) continue;
-    const x = cluster.x - cameraX;
-    const y = cluster.y - cameraY;
-    if (x < -45 || x > width + 45 || y < -4 || y > height + cluster.height + 40) continue;
+    const worldX = Math.round(player.x + cluster.dx);
+    const worldY = Math.round(player.y + cluster.dy);
+    const x = worldX - cameraX;
+    const y = worldY - cameraY;
+    if (x < -45 || x > width + 45 || y < -4 || y > height + cluster.height + 40 || isBlocked(worldX, worldY)) continue;
     const rise = 1 - (1 - Math.min(1, age / 380)) ** 3;
     const base = y + Math.round(cluster.height * (1 - rise));
     const colors = cluster.seed % 3 === 0 ? AQUAMARINE : AMETHYST;
@@ -161,24 +167,55 @@ export function drawSuzanneGround(
   context.restore();
 }
 
-export function withSuzanneEnergy(context: CanvasRenderingContext2D, x: number, y: number, height: number, id: string, draw: () => void, now: number): void {
-  draw();
+export function withSuzanneCrystallization(context: CanvasRenderingContext2D, x: number, y: number, height: number, id: string, draw: () => void, now: number): void {
   const radius = Math.max(10, height * 0.39);
-  if (id === 'player' || x < -radius || x > context.canvas.width + radius || y < 0 || y - height > context.canvas.height) return;
-  const phase = id.charCodeAt(0) + id.length;
+  if (id === 'player' || x < -radius || x > context.canvas.width + radius || y < 0 || y - height > context.canvas.height) {
+    draw();
+    return;
+  }
   const elapsed = suzannePowerElapsed(now);
-  const alpha = Math.min(1, elapsed / 400, suzannePowerSecondsLeft(now) * 2);
+  const distance = Math.hypot(x / field.scaleX - field.x, y / field.scaleY - field.y);
+  const arrival = Math.min(800, distance / SHOCKWAVE_SPEED);
+  const strength = Math.min(1, (elapsed - arrival) / 320, suzannePowerSecondsLeft(now) * 2);
+  if (strength <= 0) {
+    draw();
+    return;
+  }
+
+  const phase = id.charCodeAt(0) + id.length;
+  const colors = phase % 3 === 0 ? AQUAMARINE : AMETHYST;
+  const hue = colors === AMETHYST ? 226 : 132;
   context.save();
+  context.globalAlpha *= strength;
+  drawShard(context, x - height * 0.19, y - height * 0.49, Math.round(height * 0.47), -Math.round(height * 0.14), colors);
+  drawShard(context, x + height * 0.19, y - height * 0.53, Math.round(height * 0.56), Math.round(height * 0.11), colors);
+  context.restore();
+
+  context.save();
+  // Recolor the actual sprite so pose, movement and silhouette survive the transformation.
+  context.filter = `grayscale(${strength}) sepia(${strength}) saturate(${1 + strength * 2.4}) hue-rotate(${hue * strength}deg) contrast(${1 + strength * 0.35}) brightness(${1 + strength * 0.23})`;
+  draw();
+  context.restore();
+
+  context.save();
+  context.globalAlpha = strength * 0.82;
+  const top: Vertex = [x, y - height * 0.57];
+  const left: Vertex = [x - height * 0.16, y - height * 0.40];
+  const right: Vertex = [x + height * 0.15, y - height * 0.46];
+  const bottom: Vertex = [x + height * 0.03, y - height * 0.19];
+  const ridge: Vertex = [x + height * 0.06, y - height * 0.40];
+  facet(context, colors[0], top, left, bottom, ridge);
+  facet(context, colors[1], top, ridge, bottom, right);
+  facet(context, colors[2], top, right, ridge);
+
   for (let index = 0; index < 4; index++) {
     const life = (elapsed / 1150 + index / 4) % 1;
     const angle = phase + index * Math.PI / 2 + life * 2;
     const sparkX = x + Math.cos(angle) * radius;
     const sparkY = y - height * (0.2 + 0.94 * life);
-    context.globalAlpha = alpha * Math.sin(life * Math.PI);
-    context.fillStyle = index % 2 ? AMETHYST[2] : AQUAMARINE[2];
+    context.globalAlpha = strength * Math.sin(life * Math.PI);
+    context.fillStyle = colors[2];
     glint(context, sparkX, sparkY, index % 2 ? 2 : 3);
-    context.globalAlpha *= 0.55;
-    context.fillRect(Math.round(sparkX), Math.round(sparkY + 6), 1, 2);
   }
   context.restore();
 }
