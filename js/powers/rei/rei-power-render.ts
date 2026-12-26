@@ -1,3 +1,4 @@
+import { drawTerrainMesh } from '../shared/terrain-mesh.js';
 import { getReiGuests, getReiOrigin, getReiProtagonist, getReiTrails, isReiEffectActive, isReiGuest, isReiPowerActive, reiGravityOffset, reiGravityRadius, reiPowerElapsed, reiVisualStrength } from './rei-power.js';
 import { resolveSiteAsset } from '../../core/site-assets.js';
 const colours = ['#ff95cb', '#a1edec', '#fff39c', '#c5a6ff', '#b6ffcb', '#ffa96e'];
@@ -58,19 +59,7 @@ export function drawReiTerrain(context: CanvasRenderingContext2D, now: number, c
       const edge = Math.max(0, Math.min(1, x / 64, y / 64, (width - x) / 64, (height - y) / 64));
       return { x: x + offset.x * scaleX * edge, y: y + offset.y * scaleY * edge };
     };
-    const triangle = (x: number, y: number, w: number, h: number, a: { x: number; y: number }, b: { x: number; y: number }, c: { x: number; y: number }): void => {
-      context.save(); context.beginPath(); context.moveTo(a.x, a.y); context.lineTo(b.x, b.y); context.lineTo(c.x, c.y); context.closePath(); context.clip();
-      const xx = (b.x - a.x) / w; const xy = (b.y - a.y) / w;
-      const yx = (c.x - a.x) / h; const yy = (c.y - a.y) / h;
-      context.setTransform(xx, xy, yx, yy, a.x - xx * x - yx * y, a.y - xy * x - yy * y);
-      context.drawImage(scenery!, 0, 0); context.restore();
-    };
-    for (let y = 0; y < height; y += 32) for (let x = 0; x < width; x += 32) {
-      const w = Math.min(32, width - x); const h = Math.min(32, height - y);
-      const tl = warp(x, y); const tr = warp(x + w, y); const bl = warp(x, y + h); const br = warp(x + w, y + h);
-      triangle(x, y, w, h, tl, tr, bl);
-      triangle(x + w, y + h, -w, -h, br, bl, tr);
-    }
+    drawTerrainMesh(context, scenery, 32, warp);
   } else context.drawImage(scenery, 0, 0);
   context.restore();
 }

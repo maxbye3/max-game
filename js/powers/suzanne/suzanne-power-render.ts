@@ -1,8 +1,13 @@
-import { getSuzanneClusters, isSuzannePowerActive, suzannePowerElapsed, suzannePowerSecondsLeft } from './suzanne-power.js';
+import { drawTerrainMesh } from '../shared/terrain-mesh.js';
+import { getSuzanneEruption, isSuzannePowerActive, suzannePowerElapsed, suzannePowerSecondsLeft } from './suzanne-power.js';
 
 type Vertex = readonly [number, number];
 const AMETHYST = ['#9562cc', '#d09aff', '#f6ddff'] as const;
 const AQUAMARINE = ['#358986', '#64d6c3', '#c1fff0'] as const;
+const SHOCKWAVE_DELAYS = [0, 330, 700];
+const SHOCKWAVE_SPEED = 0.27;
+const SHOCKWAVE_DURATION = 1700;
+let scenery: HTMLCanvasElement | null = null;
 
 function facet(context: CanvasRenderingContext2D, color: string, first: Vertex, ...vertices: Vertex[]): void {
   context.fillStyle = color;
@@ -33,6 +38,68 @@ function glint(context: CanvasRenderingContext2D, x: number, y: number, size: nu
   context.fillRect(x, y - size, 1, size * 2 + 1);
 }
 
+function refractTerrain(
+  context: CanvasRenderingContext2D,
+  originX: number,
+  originY: number,
+  elapsed: number,
+  strength: number,
+  scaleX: number,
+  scaleY: number,
+): void {
+  const { width, height } = context.canvas;
+  scenery ??= document.createElement('canvas');
+  if (scenery.width !== width || scenery.height !== height) {
+    scenery.width = width;
+    scenery.height = height;
+  }
+  const buffer = scenery.getContext('2d');
+  if (!buffer) return;
+  buffer.clearRect(0, 0, width, height);
+  buffer.drawImage(context.canvas, 0, 0);
+
+  const waves = SHOCKWAVE_DELAYS.map((delay) => elapsed - delay)
+    .filter((age) => age >= 0 && age < SHOCKWAVE_DURATION)
+    .map((age) => ({
+      radius: age * SHOCKWAVE_SPEED,
+      strength: Math.min(1, age / 120) * (1 - age / SHOCKWAVE_DURATION),
+    }));
+  context.save();
+  context.setTransform(1, 0, 0, 1, 0, 0);
+  context.imageSmoothingEnabled = false;
+  const warp = (x: number, y: number): { x: number; y: number } => {
+    const dx = x / scaleX - originX;
+    const dy = y / scaleY - originY;
+    const distance = Math.hypot(dx, dy);
+    const directionLength = Math.max(24, distance);
+    const edge = Math.min(1, x / 72, y / 72, (width - x) / 72, (height - y) / 72);
+    const shimmer = Math.max(0, 1 - distance / 320) * Math.sin(distance / 31 - elapsed / 230);
+    let displacement = shimmer * 19;
+    for (const wave of waves) {
+      const offset = (distance - wave.radius) / 86;
+      displacement += 52 * wave.strength * Math.sin(offset * 2.4) * Math.max(0, 1 - Math.abs(offset));
+    }
+    const radial = displacement * strength * edge / directionLength;
+    const shear = shimmer * strength * edge * 12 / directionLength;
+    return { x: x + (dx * radial - dy * shear) * scaleX, y: y + (dy * radial + dx * shear) * scaleY };
+  };
+  drawTerrainMesh(context, scenery, Math.max(40, Math.ceil(Math.max(width, height) / 16)), warp);
+  context.scale(scaleX, scaleY);
+  for (const [index, wave] of waves.entries()) {
+    context.globalAlpha = wave.strength * strength * 0.7;
+    context.strokeStyle = index % 2 ? AQUAMARINE[2] : AMETHYST[1];
+    context.lineWidth = 3;
+    context.beginPath();
+    for (let point = 0; point < 12; point++) {
+      const angle = point * Math.PI / 6;
+      context.lineTo(originX + Math.cos(angle) * wave.radius, originY + Math.sin(angle) * wave.radius);
+    }
+    context.closePath();
+    context.stroke();
+  }
+  context.restore();
+}
+
 export function drawSuzanneGround(
   context: CanvasRenderingContext2D,
   player: { x: number; y: number },
@@ -46,32 +113,50 @@ export function drawSuzanneGround(
   if (!isSuzannePowerActive(now)) return;
   const elapsed = suzannePowerElapsed(now);
   const alpha = Math.min(1, suzannePowerSecondsLeft(now) * 2);
+  const { origin, clusters } = getSuzanneEruption(player, isBlocked);
+  refractTerrain(context, origin.x - cameraX, origin.y - cameraY, elapsed, Math.min(1, elapsed / 160) * alpha, scaleX, scaleY);
+
   context.save();
   context.scale(scaleX, scaleY);
-  for (const cluster of getSuzanneClusters(player, isBlocked)) {
+  const width = context.canvas.width / scaleX;
+  const height = context.canvas.height / scaleY;
+  for (const cluster of clusters) {
     const age = elapsed - cluster.delay;
     if (age <= 0) continue;
     const x = cluster.x - cameraX;
     const y = cluster.y - cameraY;
-    if (x < -24 || x > context.canvas.width / scaleX + 24 || y < 0 || y > context.canvas.height / scaleY + 32) continue;
-    const rise = 1 - (1 - Math.min(1, age / 360)) ** 3;
+    if (x < -45 || x > width + 45 || y < -4 || y > height + cluster.height + 40) continue;
+    const rise = 1 - (1 - Math.min(1, age / 380)) ** 3;
     const base = y + Math.round(cluster.height * (1 - rise));
-    context.globalAlpha = alpha * 0.46;
-    context.fillStyle = '#34234d';
-    context.fillRect(x - 11, y - 1, 23, 3);
+    const colors = cluster.seed % 3 === 0 ? AQUAMARINE : AMETHYST;
+    const accent = colors === AMETHYST ? AQUAMARINE : AMETHYST;
+
+    context.globalAlpha = alpha * 0.5 * rise;
+    facet(context, '#34234d', [x - 25, y - 1], [x - 8, y - 7], [x + 22, y - 4], [x + 25, y + 1], [x + 6, y + 5], [x - 18, y + 4]);
     context.save();
     context.beginPath();
-    context.rect(x - 19, y - cluster.height, 38, cluster.height + 1);
+    context.rect(x - 35, y - cluster.height - 3, 70, cluster.height + 5);
     context.clip();
     context.globalAlpha = alpha;
-    drawShard(context, x - 7, base - 1, Math.round(cluster.height * 0.66), -4, AQUAMARINE);
-    drawShard(context, x + 8, base, Math.round(cluster.height * 0.53), 3, AMETHYST);
-    drawShard(context, x, base, cluster.height, 2, AMETHYST);
+    drawShard(context, x - 12, base - 1, Math.round(cluster.height * 0.71), -10, accent);
+    drawShard(context, x + 12, base, Math.round(cluster.height * 0.77), 11, colors);
+    drawShard(context, x, base, cluster.height, cluster.seed % 2 ? -4 : 5, colors);
+    drawShard(context, x + 8, base + 1, Math.round(cluster.height * 0.43), 9, accent);
     context.restore();
 
-    context.globalAlpha = alpha * Math.max(0, Math.sin(age / 310)) * rise;
-    context.fillStyle = AMETHYST[2];
-    glint(context, x + 9, y - cluster.height - 4, 2);
+    const flight = age / 720;
+    if (flight < 1) {
+      context.globalAlpha = alpha * (1 - flight);
+      for (let shard = 0; shard < 3; shard++) {
+        const direction = shard - 1 + Math.sin(cluster.seed) * 0.45;
+        const shardX = Math.round(x + direction * (5 + flight * 34));
+        const shardY = Math.round(y - cluster.height * 0.45 * rise - Math.sin(flight * Math.PI * 0.88) * (30 + shard * 9));
+        drawShard(context, shardX, shardY, 6 + (cluster.seed + shard) % 7, Math.round(direction * 4), shard % 2 ? colors : accent);
+      }
+    }
+    context.globalAlpha = alpha * Math.max(0, Math.sin(age / 260 + cluster.seed)) * rise;
+    context.fillStyle = colors[2];
+    glint(context, x + (cluster.seed % 2 ? -4 : 5), y - cluster.height - 2, 3);
   }
   context.restore();
 }
