@@ -41,6 +41,21 @@ export const JULIAN_ITEM: GiftItem = {
   description: ITEM_DESCRIPTIONS['julian-item']!,
 };
 
+export const ABSINTHE_ITEM: GiftItem = {
+  id: 'jason-item',
+  name: 'Absinthe',
+  // Temporary art until Jason's bottle is supplied.
+  imageSource: characterAsset('kirin', 'item'),
+  description: ITEM_DESCRIPTIONS['jason-item']!,
+};
+
+export const GLASS_ARTWORK_ITEM: GiftItem = {
+  id: 'stephanie-item',
+  name: 'Glass Artwork',
+  imageSource: characterAsset('rei', 'itemTwo'),
+  description: ITEM_DESCRIPTIONS['stephanie-item']!,
+};
+
 export const TIM_ITEM: GiftItem = {
   id: 'tim-item',
   name: "Tim's item",
@@ -276,6 +291,8 @@ export const GIFT_ITEMS: readonly GiftItem[] = [
   NOEL_ITEM,
   JULIAN_ITEM,
   TIM_ITEM,
+  ABSINTHE_ITEM,
+  GLASS_ARTWORK_ITEM,
   HELEN_ITEM,
   NIALL_ITEM,
   PORTABLE_WALKMAN,

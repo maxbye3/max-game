@@ -23,7 +23,7 @@ import { activateChrisPower, chrisPowerSecondsLeft, CHRIS_POWER_DURATION } from 
 import { createGameAudio, focusPowerAudio, releaseGameAudio } from './audio-mute.js';
 import { POWER_THEME_SOURCES } from '../generated/core/power-themes.generated.js';
 import { requireElement } from './dom.js';
-import { hasGift, LUCY_SOLAR_CAP, getCollectedGifts, removeAllCollectedGifts, removeGift } from './inventory-gifts.js';
+import { ABSINTHE_ITEM, GLASS_ARTWORK_ITEM, hasGift, LUCY_SOLAR_CAP, getCollectedGifts, removeAllCollectedGifts, removeGift } from './inventory-gifts.js';
 import {
   activateKatyPower,
   katyPowerSecondsLeft,
@@ -46,6 +46,10 @@ import { openAlexResurrectionChoice, openAlexToastDialogue, updateAlexResurrecti
 import { characterAsset, characterAssetOrNull } from './character-assets.js';
 import { openKirinMovie } from '../powers/kirin/kirin-movie.js';
 import { activateSuzannePower, suzannePowerSecondsLeft, SUZANNE_POWER_DURATION } from '../powers/suzanne/suzanne-power.js';
+
+import { ABSINTHE_DURATION, ABSINTHE_SOUNDTRACK, absintheSecondsLeft, activateAbsinthe } from '../powers/jason/absinthe-power.js';
+
+import { GLASS_ARTWORK_DURATION, GLASS_ARTWORK_SOUNDTRACK, activateGlassArtwork, glassSecondsLeft } from '../powers/stephanie/glass-power.js';
 
 const ITEM_THEME_DURATION = 10_000;
 const KATY_THEME_SOURCE = characterAsset('katy', 'theme');
@@ -391,6 +395,16 @@ function renderGiftItems(): void {
         window.dispatchEvent(new Event('max-game:suzanne-power-activated'));
         playItemTheme(characterAsset('suzanne', 'theme'), true, SUZANNE_POWER_DURATION);
         setInventoryOpen(false);
+      } else if (item.id === ABSINTHE_ITEM.id) {
+        if (!hasGift(item)) return;
+        activateAbsinthe();
+        if (ABSINTHE_SOUNDTRACK) playItemTheme(ABSINTHE_SOUNDTRACK, true, ABSINTHE_DURATION);
+        setInventoryOpen(false);
+      } else if (item.id === GLASS_ARTWORK_ITEM.id) {
+        if (!hasGift(item)) return;
+        activateGlassArtwork();
+        if (GLASS_ARTWORK_SOUNDTRACK) playItemTheme(GLASS_ARTWORK_SOUNDTRACK, true, GLASS_ARTWORK_DURATION);
+        setInventoryOpen(false);
       } else if (item.id === 'kirin-item') {
         stopPowerMusic();
         setInventoryOpen(false);
@@ -494,6 +508,8 @@ export function updatePowerups(frameTime: number): void {
   const teaSecondsLeft = maddyTeaSecondsLeft(now);
   const niallSecondsLeft = niallSpeedSecondsLeft();
   const samSecondsLeft = samPowerSecondsLeft(now);
+  const glassSeconds = glassSecondsLeft(now);
+  const absintheSeconds = absintheSecondsLeft(now);
   const suzanneSecondsLeft = suzannePowerSecondsLeft(now);
   const timSecondsLeft = timInputPowerSecondsLeft(now);
   const oscarSecondsLeft = oscarPowerSecondsLeft(now);
@@ -689,6 +705,14 @@ export function updatePowerups(frameTime: number): void {
     if (powerupStatus.hidden) powerupStatus.hidden = false;
   } else if (samSecondsLeft > 0) {
     const status = `Sam power ${samSecondsLeft.toFixed(1)}s`;
+    if (powerupStatus.textContent !== status) powerupStatus.textContent = status;
+    if (powerupStatus.hidden) powerupStatus.hidden = false;
+  } else if (glassSeconds > 0) {
+    const status = `Glass Artwork ${glassSeconds.toFixed(1)}s`;
+    if (powerupStatus.textContent !== status) powerupStatus.textContent = status;
+    if (powerupStatus.hidden) powerupStatus.hidden = false;
+  } else if (absintheSeconds > 0) {
+    const status = `Absinthe ${absintheSeconds.toFixed(1)}s`;
     if (powerupStatus.textContent !== status) powerupStatus.textContent = status;
     if (powerupStatus.hidden) powerupStatus.hidden = false;
   } else if (suzanneSecondsLeft > 0) {

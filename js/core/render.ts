@@ -1,3 +1,5 @@
+import { drawGlassGround } from '../powers/stephanie/glass-render.js';
+import { drawAbsintheWobble } from '../powers/jason/absinthe-render.js';
 import { DOORWAYS } from './doors.js';
 import { updateLucyPointerView } from '../powers/lucy/lucy-power-input.js';
 import { drawTimPower, drawTimPowerGround, drawTimWorld } from '../powers/tim/tim-power-render.js';
@@ -100,6 +102,7 @@ export function draw(time: number, worldTime = time): void {
   drawJulianGround(context, cameraX, cameraY, time);
   drawJuGround(context, cameraX, cameraY, time);
   drawSuzanneGround(context, player, cameraX, cameraY, time, isCrystalGroundBlocked);
+  drawGlassGround(context, player, cameraX, cameraY, time, isCrystalGroundBlocked);
   drawJoeGround(context, cameraX, cameraY, time);
   drawHelenGround(context, cameraX, cameraY, time);
   drawOscarWorldBites(context, cameraX, cameraY, time);
@@ -241,6 +244,7 @@ export function draw(time: number, worldTime = time): void {
   drawTimWorld(context, player.x - cameraX, player.y - cameraY, time, height);
   drawAlexResurrection(context, player.x - cameraX, player.y - cameraY, time);
   drawAliceWorld(context, cameraX, cameraY, time);
+  drawAbsintheWobble(context, time);
 }
 
 export function drawLoadFailure(): void {

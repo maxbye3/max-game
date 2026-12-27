@@ -1,7 +1,7 @@
 import { ADAM_FACTS } from '../characters/adam/adam-facts.js';
 import { GEORGIA, georgiaState } from '../characters/georgia/georgia.js';
 import { getNextArsenalFixtureDialogue } from '../characters/ed/arsenal-fixture.js';
-import { ADAM_ITEM, ALEX_S_ITEM, ALICE_ITEM, BOCHRA_ITEM, CHRIS_ITEM, DAN_ITEM, ED_ITEM, GEORGIA_ITEM, INESSA_ITEM, JOE_ITEM, JU_ITEM, KATIE_ITEM, OSH_ITEM, OSCAR_ITEM, SAM_ITEM, SUZANNE_ITEM, type GiftItem, GIFT_ITEMS } from '../core/inventory-gifts.js';
+import { ADAM_ITEM, ALEX_S_ITEM, ALICE_ITEM, BOCHRA_ITEM, CHRIS_ITEM, DAN_ITEM, ED_ITEM, GEORGIA_ITEM, GLASS_ARTWORK_ITEM, INESSA_ITEM, JOE_ITEM, JU_ITEM, KATIE_ITEM, OSH_ITEM, OSCAR_ITEM, SAM_ITEM, SUZANNE_ITEM, type GiftItem, GIFT_ITEMS } from '../core/inventory-gifts.js';
 import { type Song } from '../interiors/music-library.js';
 import { CHARACTER_DIALOGUE_LINES } from '../generated/dialogues/index.js';
 import { MAP_NPC_POSITIONS } from './map-npc-positions.js';
@@ -173,6 +173,7 @@ export const STEPHANIE = defineNpc('stephanie', {
   x: 840,
   y: 381,
   height: 46,
+  itemGift: GLASS_ARTWORK_ITEM,
 });
 
 // Oscar is already drawn by map-characters.ts.

@@ -1,3 +1,5 @@
+import { isAbsintheActive } from '../powers/jason/absinthe-power.js';
+import { drawAbsinthePerformer } from '../powers/jason/absinthe-render.js';
 import { recordPersonSpokenTo } from '../core/people-spoken-to.js';
 import { DOORWAYS } from '../core/doors.js';
 import { isHeld, releaseAllInput } from '../core/input.js';
@@ -161,6 +163,12 @@ export function drawGymTimCutscene(
   cameraY: number,
 ): void {
   if (state.phase === 'inactive' || state.phase === 'done' || !image.complete || image.naturalWidth === 0) return;
+
+  const now = performance.now();
+  if (isAbsintheActive(now)) {
+    drawAbsinthePerformer(context, state.x - cameraX, state.y - cameraY, TIM_HEIGHT, 'tim', now);
+    return;
+  }
 
   // Each direction has a neutral pose, stride, passing pose and opposite stride.
   // Advance by distance so his feet keep pace during both following and leaving.

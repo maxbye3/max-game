@@ -2,8 +2,7 @@ import { JULIAN_DIALOGUE_LINES } from '../generated/dialogues/julian-dialogue.js
 import { TIM_DIALOGUE_LINES } from '../generated/dialogues/tim-dialogue.js';
 import { KIRIN_DIALOGUE_LINES } from '../generated/dialogues/kirin-dialogue.js';
 import { JASON_DIALOGUE_LINES } from '../generated/dialogues/jason-dialogue.js';
-import { KIRIN_ITEM } from '../core/inventory-gifts.js';
-import { addGift, hasGift, JULIAN_ITEM, nextGiftLine, TIM_ITEM, type GiftItem } from '../core/inventory-gifts.js';
+import { ABSINTHE_ITEM, addGift, hasGift, JULIAN_ITEM, KIRIN_ITEM, nextGiftLine, TIM_ITEM, type GiftItem } from '../core/inventory-gifts.js';
 import { nextDialogueVisitIndex } from '../core/dialogue-visit.js';
 import { WorkoutGalleryController } from './workout-gallery.js';
 import { characterAsset } from '../core/character-assets.js';
@@ -24,7 +23,7 @@ interface GymNpcChat {
 const GYM_NPC_CHATS: Record<GymNpcId, GymNpcChat> = {
   jason: {
     id: 'jason', name: 'Jason', dialogueLines: JASON_DIALOGUE_LINES,
-    profileSource: `../${characterAsset('jason', 'profile')}`,
+    profileSource: `../${characterAsset('jason', 'profile')}`, item: ABSINTHE_ITEM,
   },
   kirin: {
     id: 'kirin', name: 'Kirin', dialogueLines: KIRIN_DIALOGUE_LINES,

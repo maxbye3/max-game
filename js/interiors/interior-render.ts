@@ -1,3 +1,6 @@
+import { drawGlassGround } from '../powers/stephanie/glass-render.js';
+import { isAbsintheActive } from '../powers/jason/absinthe-power.js';
+import { drawAbsinthePerformer, drawAbsintheWobble } from '../powers/jason/absinthe-render.js';
 import { hasCaveTransformation } from '../core/cave-transformation.js';
 import type { InteriorSiblingChase } from './interior-sibling-chase.js';
 import { updateLucyPointerView } from '../powers/lucy/lucy-power-input.js';
@@ -41,6 +44,12 @@ import { ART_STUDIO_WALLS, CAVE_COLANDER, CAVE_WALLS, DOUGHNUT_SHOP_WALLS, JOSH,
 import type { Direction } from '../core/types.js';
 import type { InteriorScene } from './interior-scenes.js';
 import type { InteriorSceneryNpc } from './interior-scenery-npcs.js';
+
+// Painted audience positions at the front edge of each row of chairs.
+const CINEMA_AUDIENCE_SEATS = [
+  [148, 347], [214, 347], [274, 347],
+  [149, 446], [214, 446], [275, 446],
+] as const;
 
 interface InteriorRenderOptions {
   cavePlayerChair: HTMLImageElement | null;
@@ -128,6 +137,11 @@ export function createInteriorRenderer(options: InteriorRenderOptions): (timeMs:
         (seatX - cameraX) * scaleX, (seatY - cameraY) * scaleY, seatWidth * scaleX, seatHeight * scaleY,
       );
     }
+    if (scene.kind === 'cinema' && isAbsintheActive(timeMs)) {
+      CINEMA_AUDIENCE_SEATS.forEach(([x, y], seat) => {
+        drawAbsinthePerformer(context, (x - cameraX) * scaleX, (y - cameraY) * scaleY, 48 * scaleY, `cinema-seat-${seat}`, timeMs);
+      });
+    }
     if (scene.kind === 'plantRoom' && gardenPanda.complete && gardenPanda.naturalWidth > 0) {
       // Sit the panda on the stool beside Lucy in the plant room.
       const x = 385; const baselineY = 285; const width = 28; const height = 34;
@@ -156,6 +170,7 @@ export function createInteriorRenderer(options: InteriorRenderOptions): (timeMs:
     drawJulianGround(context, cameraX, cameraY, timeMs, scaleX, scaleY);
     drawJuGround(context, cameraX, cameraY, timeMs, scaleX, scaleY);
     drawSuzanneGround(context, player, cameraX, cameraY, timeMs, isCrystalGroundBlocked, scaleX, scaleY);
+    drawGlassGround(context, player, cameraX, cameraY, timeMs, isCrystalGroundBlocked, scaleX, scaleY);
     drawJoeGround(context, cameraX, cameraY, timeMs, scaleX, scaleY);
     drawHelenGround(context, cameraX, cameraY, timeMs, scaleX, scaleY);
     drawReiGround(context, cameraX, cameraY, timeMs, scaleX, scaleY);
@@ -348,8 +363,12 @@ export function createInteriorRenderer(options: InteriorRenderOptions): (timeMs:
     if (pursuer && pursuer.phase !== 'waiting' && siblingsSprite.complete && siblingsSprite.naturalWidth) {
       const frames = interiorRenderAssets.siblings.walk;
       const frame = pursuer.phase === 'chasing' ? frames[pursuer.frame % frames.length] ?? interiorRenderAssets.siblings.idle : interiorRenderAssets.siblings.idle;
-      context.drawImage(siblingsSprite, frame[0], frame[1], frame[2], frame[3],
-        (pursuer.x - cameraX - 28) * scaleX, (pursuer.y - cameraY - 44) * scaleY, 56 * scaleX, 44 * scaleY);
+      if (isAbsintheActive(timeMs)) {
+        drawAbsinthePerformer(context, (pursuer.x - cameraX) * scaleX, (pursuer.y - cameraY) * scaleY, 44 * scaleY, 'siblings', timeMs);
+      } else {
+        context.drawImage(siblingsSprite, frame[0], frame[1], frame[2], frame[3],
+          (pursuer.x - cameraX - 28) * scaleX, (pursuer.y - cameraY - 44) * scaleY, 56 * scaleX, 44 * scaleY);
+      }
     }
     drawMaddyTeaWorldOverlay(context, timeMs);
     drawAndyWorld(context, cameraX, cameraY, timeMs, scaleX, scaleY);
@@ -382,5 +401,6 @@ export function createInteriorRenderer(options: InteriorRenderOptions): (timeMs:
     drawTimWorld(context, (player.x - cameraX) * scaleX, (player.y - cameraY) * scaleY, timeMs, height * scaleY);
     drawAlexResurrection(context, (player.x - cameraX) * scaleX, (player.y - cameraY) * scaleY, timeMs, scaleX, scaleY);
     drawAliceWorld(context, cameraX, cameraY, timeMs, scaleX, scaleY, height);
+    drawAbsintheWobble(context, timeMs);
   }
 }

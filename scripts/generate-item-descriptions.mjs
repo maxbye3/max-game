@@ -3,8 +3,10 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 const manifest = JSON.parse(await readFile('char/manifest.json', 'utf8'));
 const specialSources = {
   andy: { 'andy-item': 'Item.txt' },
+  jason: { 'jason-item': 'item.txt' },
   niall: { 'niall-item': 'player/item.txt' },
   rei: { 'rei-item': 'item-1.txt', 'rei-item-2': 'item-2.txt' },
+  stephanie: { 'stephanie-item': 'item.txt' },
 };
 const sources = {}, descriptions = {};
 for (const [id, character] of Object.entries(manifest.characters)) {
