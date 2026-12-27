@@ -39,14 +39,15 @@ export async function checkItemDescriptions(browser, server) {
         await page.waitForFunction(text => document.querySelector('#inventory-message').textContent === text, original);
         assert.equal(await page.locator('#inventory-message').textContent(), original, `${id} reveals the original text word for word`);
 
-        // Recollecting the consumed gift and navigating must retain its exact description.
+        // Recollecting the consumed gift keeps the discovery and shows a compact card.
         await page.goto(url);
         await ready();
         await page.locator('#inventory-toggle').click();
-        assert.equal(await card.locator('small').textContent(), original, `${id} keeps its original description after navigation`);
-        await card.locator('small').scrollIntoViewIfNeeded();
+        await card.scrollIntoViewIfNeeded();
+        assert.equal(await card.locator('small').count(), 0, `${id} keeps its inventory card compact after navigation`);
+        assert.ok(await page.evaluate(id => JSON.parse(localStorage.getItem('max-game:revealed-item-descriptions')).includes(id), id), 'the discovery survives navigation');
         const panel = page.locator('#inventory-panel');
-        assert.ok(await panel.evaluate(element => element.scrollWidth <= element.clientWidth + 1), 'long descriptions wrap inside inventory');
+        assert.ok(await panel.evaluate(element => element.scrollWidth <= element.clientWidth + 1), 'inventory cards fit inside the panel');
         const bounds = await panel.boundingBox();
         assert.ok(bounds.x >= 0 && bounds.y >= 0 && bounds.x + bounds.width <= viewport.width + 1 && bounds.y + bounds.height <= viewport.height + 1, 'inventory remains inside the viewport');
       }
