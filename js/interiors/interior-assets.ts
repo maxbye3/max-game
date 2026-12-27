@@ -13,7 +13,7 @@ import { webImageSource } from '../core/web-images.js';
 import { loadInteriorImage } from './interior-image-loading.js';
 import { interiorBackgroundSource, interiorRenderAssets } from './render-assets.js';
 import { CINEMA_FILM_SOURCE } from '../generated/interiors/cinema-film.generated.js';
-import { CINEMA_JASON, type InteriorScene } from './interior-scenes.js';
+import { STUDIO_ARTISTS, CINEMA_JASON, CINEMA_KIRIN, type InteriorScene } from './interior-scenes.js';
 export function createInteriorAssets(scene: InteriorScene, SEAL_MODE: boolean, wheldonPlayer: boolean, ghostWheldonPlayer: boolean) {
   const isDiaryLabInterior = scene.kind === 'diaryLab';
   const isMusicShopInterior = scene.kind === 'musicShop';
@@ -40,17 +40,22 @@ export function createInteriorAssets(scene: InteriorScene, SEAL_MODE: boolean, w
   const doorOverlay = new Image(); const spriteSheet = new Image();
   const ghostSpriteSheet = new Image();
   ghostSpriteSheet.src = GHOST_SPRITE_SOURCE;
-  const noelSprite = new Image(); const joshSprite = new Image(); const siblingsSprite = new Image();
+  const noelSprite = new Image(); const siblingsSprite = new Image();
   const gardenPanda = new Image();
   const musicDjMachine = new Image(); const gymGloves = new Image();
   const bookshopNpcs = BOOKSHOP_NPCS.map((npc) => ({ ...npc, image: new Image() }));
   const diaryRoomNpcs = isDiaryLabInterior ? createDiaryRoomNpcs().filter((npc) => !(wheldonPlayer && npc.id === 'wheldon')) : [];
   const musicHouseNpcs = MUSIC_HOUSE_NPCS.filter((npc) => npc.id !== 'tim' || isTimAtMusicShop()).map((npc, index) => ({ ...npc, id: npc.id ?? (index === 0 ? 'andy' : 'aliya'), image: new Image() }));
+  const studioNpcs = scene.kind === 'artStudio' ? STUDIO_ARTISTS.map((artist) => {
+    const image = new Image();
+    image.src = webImageSource(`../${characterAsset(artist.id, 'mapSprite')}`);
+    return { ...artist, image };
+  }) : [];
   const gymNpcs = GYM_NPCS.map((npc) => ({ ...npc, image: new Image() }));
   const timCinemaSeat = isCinemaInterior && isTimAtCinema() ? new Image() : null;
   const cinemaNpcs = isCinemaInterior ? [
-    { id: 'dad', source: `../${characterAsset('dad', 'avatar')}`, x: 398, y: 462, width: 48, height: 72, image: new Image() },
-    { id: 'kirin', source: `../${characterAsset('kirin', 'mapSprite')}`, x: 115, y: 535, width: 52, height: 80, image: new Image() },
+    { id: 'dad', source: `../${characterAsset('dad', 'avatar')}`, x: 398, y: 462, width: 61, height: 92, image: new Image() },
+    { id: 'kirin', source: `../${characterAsset('kirin', 'mapSprite')}`, ...CINEMA_KIRIN, image: new Image() },
     { id: 'jason', source: `../${characterAsset('jason', 'mapSprite')}`, ...CINEMA_JASON, image: new Image() },
   ] : [];
   interior.fetchPriority = 'high';
@@ -74,7 +79,6 @@ export function createInteriorAssets(scene: InteriorScene, SEAL_MODE: boolean, w
   }
   const playerSpriteSource = ghostWheldonPlayer ? characterAsset('alex-s', 'ghostWheldonSprite') : wheldonPlayer ? characterAsset('alex-s', 'wheldonSprite') : SEAL_MODE ? SEAL_SPRITE_SOURCE : playerAsset('spriteSheet');
   spriteSheet.src = playerSpriteSource.startsWith('data:') ? playerSpriteSource : webImageSource(`../${playerSpriteSource}`);
-  if (scene.kind === 'artStudio') joshSprite.src = webImageSource(`../${characterAsset('josh', 'avatar')}`);
   if (scene.kind === 'mansion') noelSprite.src = webImageSource(`../${characterAsset('noel', 'interiorAvatar')}`);
   if (scene.kind === 'plantRoom') gardenPanda.src = webImageSource('../img/internal/art/panda.png');
   if (isCaveInterior || isSiblingPursuitActive()) siblingsSprite.src = `../${interiorRenderAssets.siblings.source}`;
@@ -101,7 +105,7 @@ export function createInteriorAssets(scene: InteriorScene, SEAL_MODE: boolean, w
     ...(SHOW_COLLISION_SHAPES && scene.collisionMaskSource ? [collisionMask] : []),
     ...(scene.doorOverlaySource ? [doorOverlay] : []),
     ...diaryRoomNpcs.map((npc) => npc.image),
-    ...(scene.kind === 'artStudio' ? [joshSprite] : []),
+    ...(scene.kind === 'artStudio' ? [...studioNpcs.map((npc) => npc.image)] : []),
     ...(scene.kind === 'mansion' ? [noelSprite] : []),
     ...(isBookshopInterior ? bookshopNpcs.map((npc) => npc.image) : []),
     ...((isCaveInterior || isSiblingPursuitActive()) ? [siblingsSprite] : []),
@@ -124,5 +128,5 @@ export function createInteriorAssets(scene: InteriorScene, SEAL_MODE: boolean, w
       }
     });
   };
-  return { cavePlayerChair, interior, interiorFrames, collisionMask, doorOverlay, spriteSheet, ghostSpriteSheet, noelSprite, gardenPanda, diaryRoomNpcs, joshSprite, siblingsSprite, musicDjMachine, gymGloves, bookshopNpcs, musicHouseNpcs, gymNpcs, cinemaNpcs, timCinemaSeat, cinemaFilm, requiredImages, startDeferredAssets };
+  return { cavePlayerChair, interior, interiorFrames, collisionMask, doorOverlay, spriteSheet, ghostSpriteSheet, noelSprite, gardenPanda, diaryRoomNpcs, siblingsSprite, musicDjMachine, gymGloves, bookshopNpcs, musicHouseNpcs, gymNpcs, studioNpcs, cinemaNpcs, timCinemaSeat, cinemaFilm, requiredImages, startDeferredAssets };
 }

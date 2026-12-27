@@ -5,7 +5,7 @@ import { updateInessaDialogue } from '../powers/inessa/inessa-dialogue.js';
 import { openTodoGuide } from './todo-guide.js';
 import { activateTimInputPower, timInputPowerSecondsLeft, TIM_INPUT_POWER_DURATION } from '../powers/tim/tim-input-power.js';
 import { getPlayerBody } from './player-body.js';
-import { getRevealedItemDescription, revealItemDescription } from './item-descriptions.js';
+import { revealItemDescription } from './item-descriptions.js';
 import { activateReiPower, reiPowerSecondsLeft, REI_POWER_DURATION, type ReiPowerKind } from '../powers/rei/rei-power.js';
 import { activateNoelPower, isNoelPowerActive, noelAssetClaim, noelPowerSecondsLeft, updateNoelAssessment } from '../powers/noel/noel-power.js';
 import { activateAlicePower, alicePowerSecondsLeft, ALICE_POWER_DURATION } from '../powers/alice/alice-power.js';
@@ -181,12 +181,6 @@ function renderGiftItems(): void {
     const name = document.createElement('strong');
     name.textContent = item.name;
     text.append(name);
-    const description = getRevealedItemDescription(item.id);
-    if (description !== null) {
-      const details = document.createElement('small');
-      details.textContent = description;
-      text.append(details);
-    }
     const actions = document.createElement('span');
     actions.className = 'inventory-gift-actions';
     const useButton = document.createElement('button');

@@ -2,14 +2,16 @@ import { requireElement } from '../core/dom.js';
 import { createGameAudio } from '../core/audio-mute.js';
 import { beginDialogueAudio } from '../core/dialogue-audio.js';
 import { setProfileImage } from '../core/profile-images.js';
-import { JOSH_DIALOGUE_LINES } from '../generated/dialogues/josh-dialogue.js';
+import { CHARACTER_DIALOGUE_LINES } from '../generated/dialogues/index.js';
+import { addGift, hasGift, nextGiftLine, SUZANNE_ITEM } from '../core/inventory-gifts.js';
 import { ArtGalleryController } from './art-gallery.js';
 
-interface JoshDialogueElements {
+interface SuzanneDialogueElements {
   dialogue: HTMLElement;
   speaker: HTMLElement;
   line: HTMLElement;
   profile: HTMLImageElement;
+  confirmation: HTMLElement;
   progress: HTMLElement;
   next: HTMLButtonElement;
   question: HTMLElement;
@@ -17,16 +19,14 @@ interface JoshDialogueElements {
   artOptions: HTMLElement;
   yes: HTMLButtonElement;
   no: HTMLButtonElement;
-  signupOptions: HTMLElement;
-  notNow: HTMLButtonElement;
   codec: HTMLElement;
   codecContinue: HTMLButtonElement;
 }
 
-type JoshDialogueStage = 'opening' | 'class' | 'callIntro' | 'codec' | 'signup' | 'final' | 'done';
+type SuzanneDialogueStage = 'opening' | 'choice' | 'gift' | 'callIntro' | 'codec' | 'gallery' | 'done';
 
-export class JoshDialogueController {
-  private stage: JoshDialogueStage = 'done';
+export class SuzanneDialogueController {
+  private stage: SuzanneDialogueStage = 'done';
   private open = false;
   private readonly ringtone = createGameAudio('../audio/art-house/codec.mp3');
   private readonly codecOn = createGameAudio('../audio/art-house/on.mp3');
@@ -35,14 +35,14 @@ export class JoshDialogueController {
   private readonly artGallery: ArtGalleryController;
 
   public constructor(
-    private readonly elements: JoshDialogueElements,
+    private readonly elements: SuzanneDialogueElements,
     private readonly openDialogue: () => void,
     private readonly closeDialogue: () => void,
   ) {
     this.artGallery = new ArtGalleryController(() => {
       if (this.open) {
         this.elements.dialogue.hidden = false;
-        this.elements.next.focus();
+        this.showCallIntro();
       }
     });
   }
@@ -51,30 +51,39 @@ export class JoshDialogueController {
     this.elements.yes.addEventListener('click', () => this.chooseArt(true));
     this.elements.no.addEventListener('click', () => this.chooseArt(false));
     this.elements.codecContinue.addEventListener('click', () => this.returnFromCodec());
-    this.elements.notNow.addEventListener('click', () => this.closeDialogue());
   }
 
   public start(): void {
     this.openDialogue();
-    beginDialogueAudio('Josh', '../');
+    beginDialogueAudio('Suzanne', '../');
     this.open = true;
     this.stage = 'opening';
-    this.elements.speaker.textContent = 'Josh';
-    setProfileImage(this.elements.profile, 'Josh', '../');
-    this.elements.line.textContent = JOSH_DIALOGUE_LINES[0] ?? '';
+    this.elements.speaker.textContent = 'Suzanne';
+    setProfileImage(this.elements.profile, 'Suzanne', '../');
+    this.elements.line.textContent = CHARACTER_DIALOGUE_LINES.suzanne[0] ?? '';
     this.elements.question.hidden = true;
     this.elements.options.hidden = true;
-    this.elements.artOptions.hidden = false;
-    this.elements.signupOptions.hidden = true;
+    this.elements.artOptions.hidden = true;
     this.elements.progress.hidden = true;
-    this.elements.next.hidden = true;
+    this.elements.next.hidden = false;
     this.elements.dialogue.hidden = false;
   }
 
   public next(): void {
     if (!this.open) return;
-    if (this.stage === 'class') this.showCallIntro();
-    else if (this.stage === 'signup') this.showFinalLine();
+    if (this.stage === 'opening' && !hasGift(SUZANNE_ITEM)) {
+      this.stage = 'gift';
+      this.elements.line.textContent = nextGiftLine();
+      addGift(SUZANNE_ITEM);
+      this.elements.confirmation.textContent = 'An item has been added to your inventory.';
+      this.elements.confirmation.hidden = false;
+    } else if (this.stage === 'opening' || this.stage === 'gift') {
+      this.stage = 'choice';
+      this.elements.confirmation.hidden = true;
+      this.elements.line.textContent = "Would you like to see some of Max's art?";
+      this.elements.next.hidden = true;
+      this.elements.artOptions.hidden = false;
+    }
   }
 
   public stop(): void {
@@ -92,29 +101,25 @@ export class JoshDialogueController {
     this.stage = 'done';
     this.elements.codec.hidden = true;
     this.elements.artOptions.hidden = true;
-    this.elements.signupOptions.hidden = true;
   }
 
   private chooseArt(viewArt: boolean): void {
-    if (!this.open || this.stage !== 'opening') return;
-    this.stage = 'class';
+    if (!this.open || this.stage !== 'choice') return;
     this.elements.artOptions.hidden = true;
-    this.elements.line.textContent = JOSH_DIALOGUE_LINES[1] ?? '';
-    this.elements.next.hidden = false;
-    this.elements.progress.hidden = true;
-    this.elements.question.hidden = true;
     if (viewArt) {
+      this.stage = 'gallery';
       this.elements.dialogue.hidden = true;
       this.artGallery.open();
+    } else {
+      this.showCallIntro();
     }
   }
 
   private showCallIntro(): void {
     this.stage = 'callIntro';
-    this.elements.line.textContent = JOSH_DIALOGUE_LINES[2] ?? "Ooo hang on I'm getting a call";
+    this.elements.line.textContent = "Ooo hang on I'm getting a call";
     this.elements.next.hidden = true;
     this.elements.artOptions.hidden = true;
-    this.elements.signupOptions.hidden = true;
     this.playRingtone();
     if (this.advanceTimer !== null) window.clearTimeout(this.advanceTimer);
     this.advanceTimer = window.setTimeout(() => {
@@ -137,29 +142,10 @@ export class JoshDialogueController {
     this.codecOn.currentTime = 0;
     this.codecOff.currentTime = 0;
     void this.codecOff.play().catch(() => {});
-    this.stage = 'signup';
+    this.stage = 'done';
     this.elements.codec.hidden = true;
-    this.elements.speaker.textContent = 'Josh';
-    setProfileImage(this.elements.profile, 'Josh', '../');
-    this.elements.line.textContent = JOSH_DIALOGUE_LINES[3] ?? 'why not sign up and join max next term?';
-    this.elements.next.hidden = false;
-    this.elements.progress.hidden = true;
-    this.elements.question.hidden = true;
-    this.elements.options.hidden = true;
-    this.elements.artOptions.hidden = true;
-    this.elements.signupOptions.hidden = false;
     this.elements.dialogue.hidden = false;
-    this.elements.codecContinue.blur();
-  }
-
-  private showFinalLine(): void {
-    this.stage = 'final';
-    this.elements.line.textContent = JOSH_DIALOGUE_LINES[4] ?? 'Why not join Max and myself.';
-    this.elements.next.hidden = true;
-    this.elements.progress.hidden = true;
-    this.elements.question.hidden = true;
-    this.elements.options.hidden = true;
-    this.elements.artOptions.hidden = true;
+    this.closeDialogue();
   }
 
   private stopRingtone(): void {
@@ -173,12 +159,13 @@ export class JoshDialogueController {
   }
 }
 
-export function createJoshDialogue(open: () => void, close: () => void): JoshDialogueController {
-  return new JoshDialogueController({
+export function createSuzanneDialogue(open: () => void, close: () => void): SuzanneDialogueController {
+  return new SuzanneDialogueController({
     dialogue: requireElement('#noel-dialogue'),
     speaker: requireElement('#noel-speaker'),
     line: requireElement('#noel-dialogue-line'),
     profile: requireElement<HTMLImageElement>('#noel-dialogue-profile'),
+    confirmation: requireElement('#noel-gift-confirmation'),
     progress: requireElement('#noel-dialogue-progress'),
     next: requireElement<HTMLButtonElement>('#noel-dialogue-next'),
     question: requireElement('#noel-dialogue-question'),
@@ -186,8 +173,6 @@ export function createJoshDialogue(open: () => void, close: () => void): JoshDia
     artOptions: requireElement('#josh-dialogue-options'),
     yes: requireElement<HTMLButtonElement>('#josh-yes'),
     no: requireElement<HTMLButtonElement>('#josh-no'),
-    signupOptions: requireElement('#josh-signup-options'),
-    notNow: requireElement<HTMLButtonElement>('#josh-not-now'),
     codec: requireElement('#josh-codec'),
     codecContinue: requireElement<HTMLButtonElement>('#josh-codec-continue'),
   }, open, close);

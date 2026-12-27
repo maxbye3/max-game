@@ -44,15 +44,14 @@ export const JULIAN_ITEM: GiftItem = {
 export const ABSINTHE_ITEM: GiftItem = {
   id: 'jason-item',
   name: 'Absinthe',
-  // Temporary art until Jason's bottle is supplied.
-  imageSource: characterAsset('kirin', 'item'),
+  imageSource: characterAsset('jason', 'item'),
   description: ITEM_DESCRIPTIONS['jason-item']!,
 };
 
 export const GLASS_ARTWORK_ITEM: GiftItem = {
   id: 'stephanie-item',
-  name: 'Glass Artwork',
-  imageSource: characterAsset('rei', 'itemTwo'),
+  name: 'Glass artwork',
+  imageSource: characterAsset('stephanie', 'item'),
   description: ITEM_DESCRIPTIONS['stephanie-item']!,
 };
 

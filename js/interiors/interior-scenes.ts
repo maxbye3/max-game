@@ -45,10 +45,11 @@ import {
 import { isTimAtCinema, isTimAtMusicShop } from '../characters/tim/tim-location.js';
 import type { CharityNpc } from './charity-dialogue.js';
 
-export const CINEMA_JASON = { x: 176, y: 570, width: 36, height: 62 } as const;
+export const CINEMA_KIRIN = { x: 92, y: 294, width: 52, height: 80 } as const;
+export const CINEMA_JASON = { x: 115, y: 535, width: 43, height: 74 } as const;
 
 export type InteriorKind = 'diaryLab' | 'plantRoom' | 'cinema' | 'musicShop' | 'gym' | 'bookshop' | 'mansion' | 'cave' | 'artStudio' | 'doughnutShop' | 'charity';
-export type InteractionKind = CharityNpc | 'noel' | 'wheldon' | 'josh' | 'diary' | 'experiments' | 'colander' | 'siblings' | 'andy' | 'aliya' | 'lucy' | 'julian' | 'tim' | 'kirin' | 'jason' | 'helen' | 'dad' | 'minnie' | 'buzz' | 'tigger' | 'socks';
+export type InteractionKind = CharityNpc | 'noel' | 'wheldon' | 'suzanne' | 'stephanie' | 'diary' | 'experiments' | 'colander' | 'siblings' | 'andy' | 'aliya' | 'lucy' | 'julian' | 'tim' | 'kirin' | 'jason' | 'helen' | 'dad' | 'minnie' | 'buzz' | 'tigger' | 'socks';
 
 export interface InteriorDoor {
   readonly triggerX: number;
@@ -112,12 +113,17 @@ export const WHELDON = {
   height: 90,
 } as const;
 
-export const JOSH = {
+const STUDIO_POSITION = {
   x: 354,
   y: 466,
   width: 96,
   height: 96,
 } as const;
+
+export const STUDIO_ARTISTS = [
+  { id: 'suzanne', name: 'Suzanne', ...STUDIO_POSITION },
+  { id: 'stephanie', name: 'Stephanie', x: 285, y: 365, width: STUDIO_POSITION.width, height: STUDIO_POSITION.height },
+] as const;
 
 export const CAVE_COLANDER = {
   x: 518,
@@ -330,7 +336,7 @@ export function getInteriorScene(enteredDoor: string | null): InteriorScene {
       doors: CINEMA_DOORS,
       interactions: [
         { kind: 'dad', label: 'Talk to Dad', x: 398, y: 462, distance: 64 },
-        { kind: 'kirin', label: 'Talk to Kirin', x: 115, y: 535, distance: 58 },
+        { kind: 'kirin', label: 'Talk to Kirin', x: CINEMA_KIRIN.x, y: CINEMA_KIRIN.y, distance: 58 },
         { kind: 'jason', label: 'Talk to Jason', x: CINEMA_JASON.x, y: CINEMA_JASON.y, distance: 58 },
       ],
       playerStart: { x: 256, y: 650 },
@@ -421,7 +427,7 @@ export function getInteriorScene(enteredDoor: string | null): InteriorScene {
       doorOverlaySource: '../img/internal/art/door-open.png',
       doors: ART_STUDIO_DOORS,
       interactions: [
-        { kind: 'josh', label: 'Talk to Josh', x: JOSH.x, y: JOSH.y, distance: 72 },
+        ...STUDIO_ARTISTS.map(({ id, name, x, y }) => ({ kind: id, label: 'Talk to ' + name, x, y, distance: 64 })),
       ],
       playerStart: { x: 256, y: 545 },
     };

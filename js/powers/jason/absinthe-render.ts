@@ -1,5 +1,14 @@
 import { absintheSecondsLeft } from './absinthe-power.js';
 
+const lyrics = [
+  ['Do you hear the', 'people sing?'],
+  ['I dreamed a dream', 'in time gone by'],
+  ['One day more!'],
+  ['Memory, all alone', 'in the moonlight'],
+  ['Macavity’s not there!'],
+  ['Jellicles can and', 'Jellicles do'],
+] as const;
+
 const catCoats = ['#d89357', '#b9a2c2', '#97a8b8'] as const;
 const barricadeCoats = ['#2a5974', '#704142', '#485547'] as const;
 let sceneBuffer: HTMLCanvasElement | undefined;
@@ -76,14 +85,21 @@ export function drawAbsinthePerformer(
   rect(ink, 2, -18, 2, 1);
   rect(ink, -1, -15, 2, quietMotion || Math.sin(beat * 1.8) > 0 ? 2 : 1);
 
-  const progress = quietMotion ? 0.35 : ((now + cast % 950) % 950) / 950;
-  context.globalAlpha *= 1 - progress;
-  context.font = 'bold 7px sans-serif';
-  context.lineWidth = 1.4;
+  const verse = Math.floor(absintheSecondsLeft(now) / 3);
+  const lines = lyrics[(isCat ? 3 : 0) + (costume + verse) % 3]!;
+  context.font = 'bold 4px sans-serif';
+  context.textAlign = 'center';
+  context.lineJoin = 'round';
+  context.lineWidth = 1.2;
   context.strokeStyle = ink;
   context.fillStyle = isCat ? '#fff1aa' : '#f6c6d6';
-  context.strokeText('♪', 7, -20 - progress * 12);
-  context.fillText('♪', 7, -20 - progress * 12);
+  const center = Math.max(22 - x / scale, Math.min(0, (context.canvas.width - x) / scale - 22));
+  lines.forEach((line, index) => {
+    const label = index === 0 ? '♪ ' + line : line;
+    const baseline = -27 - (lines.length - 1 - index) * 5;
+    context.strokeText(label, center, baseline, 43);
+    context.fillText(label, center, baseline, 43);
+  });
   context.restore();
 }
 

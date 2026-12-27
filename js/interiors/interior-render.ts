@@ -40,7 +40,7 @@ import { getPlayerSpriteFrame } from '../core/player-sprite.js';
 import { getPlayerBody } from '../core/player-body.js';
 import { getGhostSpriteFrame, getGhostSpriteSheet } from '../core/ghost-sprite.js';
 import { getWheldonPlayerSpriteFrame, isWheldonPlayerSpriteEnabled } from '../core/player-sprite-test.js';
-import { ART_STUDIO_WALLS, CAVE_COLANDER, CAVE_WALLS, DOUGHNUT_SHOP_WALLS, JOSH, NOEL } from './interior-scenes.js';
+import { ART_STUDIO_WALLS, CAVE_COLANDER, CAVE_WALLS, DOUGHNUT_SHOP_WALLS, NOEL } from './interior-scenes.js';
 import type { Direction } from '../core/types.js';
 import type { InteriorScene } from './interior-scenes.js';
 import type { InteriorSceneryNpc } from './interior-scenery-npcs.js';
@@ -60,12 +60,12 @@ interface InteriorRenderOptions {
   collision: InteriorCollision;
   interior: HTMLImageElement; collisionMask: HTMLImageElement; doorOverlay: HTMLImageElement;
   interiorFrames: readonly HTMLImageElement[];
-  spriteSheet: HTMLImageElement; ghostSpriteSheet: HTMLImageElement; noelSprite: HTMLImageElement; joshSprite: HTMLImageElement; siblingsSprite: HTMLImageElement; gardenPanda: HTMLImageElement;
+  spriteSheet: HTMLImageElement; ghostSpriteSheet: HTMLImageElement; noelSprite: HTMLImageElement; siblingsSprite: HTMLImageElement; gardenPanda: HTMLImageElement;
   musicDjMachine: HTMLImageElement; gymGloves: HTMLImageElement;
   timCinemaSeat: HTMLImageElement | null;
   cinemaFilm: HTMLVideoElement | null;
   diaryRoomNpcs: readonly InteriorSceneryNpc[];
-  bookshopNpcs: readonly InteriorSceneryNpc[]; musicHouseNpcs: readonly InteriorSceneryNpc[]; gymNpcs: readonly InteriorSceneryNpc[]; cinemaNpcs: readonly InteriorSceneryNpc[];
+  bookshopNpcs: readonly InteriorSceneryNpc[]; musicHouseNpcs: readonly InteriorSceneryNpc[]; gymNpcs: readonly InteriorSceneryNpc[]; studioNpcs: readonly InteriorSceneryNpc[]; cinemaNpcs: readonly InteriorSceneryNpc[];
   caveSiblings: CaveSiblingsController | null;
   lucy: LucyController | null;
   interiorDoors: InteriorDoorsController;
@@ -73,7 +73,7 @@ interface InteriorRenderOptions {
 }
 
 export function createInteriorRenderer(options: InteriorRenderOptions): (timeMs: number, worldTimeMs?: number) => void {
-  const { scene, player, collision, interior, collisionMask, doorOverlay, spriteSheet, noelSprite, gardenPanda, diaryRoomNpcs, joshSprite, siblingsSprite, musicDjMachine, gymGloves, bookshopNpcs, musicHouseNpcs, gymNpcs, cinemaNpcs, timCinemaSeat, caveSiblings, lucy, interiorDoors } = options;
+  const { scene, player, collision, interior, collisionMask, doorOverlay, spriteSheet, noelSprite, gardenPanda, diaryRoomNpcs, siblingsSprite, musicDjMachine, gymGloves, bookshopNpcs, musicHouseNpcs, gymNpcs, studioNpcs, cinemaNpcs, timCinemaSeat, caveSiblings, lucy, interiorDoors } = options;
   const SEAL_MODE = options.sealMode;
   const WORLD_WIDTH = scene.width; const WORLD_HEIGHT = scene.height;
   const isCrystalGroundBlocked = (x: number, y: number): boolean => collision.isBlocked(x, y);
@@ -223,15 +223,7 @@ export function createInteriorRenderer(options: InteriorRenderOptions): (timeMs:
         NOEL.height * scaleY,
       ), timeMs);
     }
-    if (scene.kind === 'artStudio' && !isOscarEaten('josh')) {
-      withCharacterPowers(context, (JOSH.x - cameraX) * scaleX, (JOSH.y - cameraY) * scaleY, JOSH.height * scaleY, 'josh', () => context.drawImage(
-        joshSprite,
-        Math.round((JOSH.x - cameraX - JOSH.width / 2) * scaleX),
-        Math.round((JOSH.y - cameraY - JOSH.height) * scaleY),
-        JOSH.width * scaleX,
-        JOSH.height * scaleY,
-      ), timeMs);
-    }
+    if (scene.kind === 'artStudio') drawSceneryNpcs(context, studioNpcs, cameraX, cameraY, scaleX, scaleY, worldTimeMs);
     if (isMusicShopInterior) {
       drawSceneryNpcs(context, musicHouseNpcs, cameraX, cameraY, scaleX, scaleY, worldTimeMs);
     }

@@ -1,4 +1,4 @@
-export const GLASS_ARTWORK_DURATION = 15_000;
+export const GLASS_ARTWORK_DURATION = 10_000;
 
 // Set this to the path of Stephanie's soundtrack when it's supplied.
 export const GLASS_ARTWORK_SOUNDTRACK: string | null = null;

@@ -1,4 +1,4 @@
-export const ABSINTHE_DURATION = 15_000;
+export const ABSINTHE_DURATION = 10_000;
 
 // Set this to the path of the supplied ensemble soundtrack when it's ready.
 export const ABSINTHE_SOUNDTRACK: string | null = null;

@@ -22,7 +22,7 @@ await withGameTest(async ({ loadModule, values, element }) => {
   assert.equal(cards.length, expected.size + 1);
   for (const [index, gift] of inventory.GIFT_ITEMS.filter(gift => expected.has(gift.id)).entries()) {
     assert.equal(gift.description, expected.get(gift.id), `${gift.id} uses its item text verbatim`);
-    assert.equal(cards[index].children[1].children[1].textContent, expected.get(gift.id), `${gift.id} renders the source description`);
+    assert.deepEqual(cards[index].children[1].children.map(child => child.textContent), [gift.name], gift.id);
   }
   assert.equal(cards.at(-1).textContent, expected.get('noel-item'), 'a saved fractional claim shows exactly Noel’s item text');
 });

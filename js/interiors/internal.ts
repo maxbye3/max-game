@@ -63,8 +63,8 @@ import { LucyController } from '../characters/lucy/lucy.js';
 import { setupInteriorAmbience } from './plant-room-ambience.js';
 import { MusicHouseDialogueController } from './music-house-dialogue.js';
 import { markInteriorVisited } from '../core/world-state.js';
-import { JOSH, NOEL, WHELDON, getInteriorScene, type InteractionKind } from './interior-scenes.js';
-import { createJoshDialogue } from './josh-dialogue.js';
+import { NOEL, WHELDON, getInteriorScene, type InteractionKind } from './interior-scenes.js';
+import { createSuzanneDialogue } from './suzanne-dialogue.js';
 import type { Direction } from '../core/types.js';
 import { setProfileImage, setSiblingProfileImage } from '../core/profile-images.js';
 import { beginDialogueAudio, endDialogueAudio, bindPowerDialogueDismissal } from '../core/dialogue-audio.js';
@@ -99,7 +99,7 @@ const todoWelcome = new TodoWelcomeDialogue(
   () => !['minnie', 'buzz', 'tigger', 'socks', 'diary', 'experiments', 'colander'].includes(nearbyInteraction ?? ''),
   () => {
     caveSiblings?.closeDialogue();
-    joshDialogue.stop();
+    suzanneDialogue.stop();
     charityDialogue.stop();
   },
 );
@@ -132,7 +132,7 @@ if (isCaveInterior) {
   requireElement<HTMLElement>('.game-shell').classList.add('cave-shell');
 }
 const assets = createInteriorAssets(scene, SEAL_MODE, wheldonPlayer, ghostWheldonPlayer);
-const { diaryRoomNpcs, bookshopNpcs, musicHouseNpcs, gymNpcs, cinemaNpcs, spriteSheet } = assets;
+const { diaryRoomNpcs, bookshopNpcs, musicHouseNpcs, gymNpcs, studioNpcs, cinemaNpcs, spriteSheet } = assets;
 const colanderWarningVoices = [
   createGameAudio(`../${characterAsset('siblings', 'maddyAudio')}`),
   createGameAudio(`../${characterAsset('siblings', 'marinaAudio')}`),
@@ -151,14 +151,14 @@ let previousTime = 0;
 let nearbyInteraction: InteractionKind | null = null;
 let noelDialogueOpen = false;
 
-const isCharacterInteraction = (interaction: InteractionKind | null): boolean => isStandardNpcDialogue(interaction) || interaction === 'noel' || interaction === 'wheldon' || interaction === 'josh' || interaction === 'siblings' || interaction === 'lucy' || interaction === 'andy' || interaction === 'aliya' || interaction === 'helen' || interaction === 'dad' || interaction === 'minnie' || interaction === 'buzz' || interaction === 'tigger' || interaction === 'socks';
+const isCharacterInteraction = (interaction: InteractionKind | null): boolean => isStandardNpcDialogue(interaction) || interaction === 'noel' || interaction === 'wheldon' || interaction === 'suzanne' || interaction === 'siblings' || interaction === 'lucy' || interaction === 'andy' || interaction === 'aliya' || interaction === 'helen' || interaction === 'dad' || interaction === 'minnie' || interaction === 'buzz' || interaction === 'tigger' || interaction === 'socks';
 const OSCAR_INTERIOR_TARGETS = INTERACTION_TARGETS
   .filter((interaction) => isCharacterInteraction(interaction.kind))
   .map((interaction) => ({ id: interaction.kind, x: interaction.x, y: interaction.y, height: 42 }));
-const katieSceneryTargets = (isDiaryLabInterior ? diaryRoomNpcs : isGymInterior ? gymNpcs : isBookshopInterior ? bookshopNpcs : isMusicShopInterior ? musicHouseNpcs : isCinemaInterior ? cinemaNpcs : [])
+const katieSceneryTargets = (scene.kind === 'artStudio' ? studioNpcs : isDiaryLabInterior ? diaryRoomNpcs : isGymInterior ? gymNpcs : isBookshopInterior ? bookshopNpcs : isMusicShopInterior ? musicHouseNpcs : isCinemaInterior ? cinemaNpcs : [])
   .flatMap(({ id, x, y, height }) => id ? [{ id, x, y, height }] : []);
 const KATIE_INTERIOR_TARGETS = [...katieSceneryTargets, ...OSCAR_INTERIOR_TARGETS.filter((target) => !katieSceneryTargets.some((npc) => npc.id === target.id))]
-  .map((target) => ({ ...target, height: target.id === 'noel' ? NOEL.height : target.id === 'wheldon' ? WHELDON.height : target.id === 'josh' ? JOSH.height : target.id === 'siblings' ? CAVE_SIBLINGS.height : target.id === 'lucy' ? 75 : target.height }));
+  .map((target) => ({ ...target, height: target.id === 'noel' ? NOEL.height : target.id === 'wheldon' ? WHELDON.height : target.id === 'siblings' ? CAVE_SIBLINGS.height : target.id === 'lucy' ? 75 : target.height }));
 const input = new DirectionInputController({ canHold: () => doorLoading.hidden && !doughnutShop?.eating && !isAlexResurrectionUiBlocking() });
 const charityDialogue = new CharityDialogueController({
   dialogue: noelDialogue, speaker: noelSpeaker, line: noelDialogueLine,
@@ -175,7 +175,7 @@ function openNoelDialogue(characterConversation = true): void {
   if (characterConversation && !noelDialogueOpen) prependPlayerReaction(noelDialogueLine);
   noelDialogueOpen = true;
 }
-const joshDialogue = createJoshDialogue(() => { input.releaseAll(); openNoelDialogue(); }, todoWelcome.end);
+const suzanneDialogue = createSuzanneDialogue(() => { input.releaseAll(); openNoelDialogue(); }, todoWelcome.end);
 const diaryLabFeatures = new DiaryLabFeatures();
 const journalGallery = new JournalGalleryController(closeNoelDialogue);
 const goodreadsReading = new GoodreadsReadingController(closeNoelDialogue);
@@ -250,7 +250,7 @@ function closeNoelDialogue(): void {
   todoWelcome.cancel();
   charityDialogue.stop();
   endDialogueAudio(); caveSiblings?.closeDialogue();
-  joshDialogue.stop();
+  suzanneDialogue.stop();
   noelDialogueOpen = false;
   roomDialogue.stop();
   noelDialogue.hidden = true;
@@ -346,9 +346,9 @@ function startSiblingsWebsiteReturnDialogue(): void {
   showSiblingsDialogue();
 }
 
-function startJoshDialogue(): void {
-  if (nearbyInteraction !== 'josh' || noelDialogueOpen) return;
-  joshDialogue.start();
+function startSuzanneDialogue(): void {
+  if (nearbyInteraction !== 'suzanne' || noelDialogueOpen) return;
+  suzanneDialogue.start();
   interactionPrompt.hidden = true;
 }
 function startLucyDialogue(): void {
@@ -439,7 +439,7 @@ function activateNearbyInteraction(): void {
   if (isCharityNpc(nearbyInteraction)) { if (!noelDialogueOpen) charityDialogue.start(nearbyInteraction); return; }
   if (nearbyInteraction === 'noel') startRoomCharacterDialogue('noel');
   else if (nearbyInteraction === 'wheldon') startRoomCharacterDialogue('wheldon');
-  else if (nearbyInteraction === 'josh') startJoshDialogue();
+  else if (nearbyInteraction === 'suzanne') startSuzanneDialogue();
   else if (nearbyInteraction === 'siblings') startSiblingsDialogue(performance.now());
   else if (nearbyInteraction === 'diary' || nearbyInteraction === 'experiments') startFeatureInteraction(nearbyInteraction);
   else if (nearbyInteraction === 'andy' || nearbyInteraction === 'aliya') startMusicHouseDialogue(nearbyInteraction);
@@ -498,7 +498,7 @@ function bindControls(): void {
     else if (nearbyInteraction === 'dad') dadDialogue.next();
     else if (nearbyInteraction === 'noel') roomDialogue.next('noel');
     else if (nearbyInteraction === 'wheldon') roomDialogue.next('wheldon');
-    else if (nearbyInteraction === 'josh') joshDialogue.next();
+    else if (nearbyInteraction === 'suzanne') suzanneDialogue.next();
   });
   noelDialogueClose.addEventListener('click', todoWelcome.end);
   requireElement<HTMLButtonElement>('#helen-reading-yes').addEventListener('click', () => openFeature('reading'));
@@ -526,7 +526,7 @@ function bindControls(): void {
   });
   requireElement<HTMLButtonElement>('#alex-journal-yes').addEventListener('click', openAlexJournal);
   requireElement<HTMLButtonElement>('#alex-journal-no').addEventListener('click', closeNoelDialogue);
-  joshDialogue.bind();
+  suzanneDialogue.bind();
   siblingsViewWebsite.addEventListener('click', () => {
     caveSiblings?.chooseWebsite();
     closeNoelDialogue();
@@ -592,8 +592,8 @@ function updateNearbyInteraction(): void {
     startRoomCharacterDialogue('noel');
     return;
   }
-  if (nextInteraction === 'josh') {
-    startJoshDialogue();
+  if (nextInteraction === 'suzanne') {
+    startSuzanneDialogue();
     return;
   }
   if (nextInteraction === 'minnie' || nextInteraction === 'buzz' || nextInteraction === 'tigger' || nextInteraction === 'socks') {

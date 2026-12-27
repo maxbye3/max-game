@@ -4,7 +4,7 @@ import { decodeLoadedImage } from '../core/image-decoding.js';
 import { characterAsset, type CharacterId } from '../core/character-assets.js';
 import { samTargetId, samVictimOffset } from '../powers/sam/sam-power.js';
 import { isOscarEaten, oscarCharacterId } from '../powers/oscar/oscar-power.js';
-import { BOCHRA, CHRIS, DAN, GARRETT, INESSA, JU, MADDY, MARINA_D, MICKY, OSH, RAHLA, RUBY, SAMUEL, STEPHANIE, SUZANNE, TALULAH } from './npc-definitions.js';
+import { BOCHRA, CHRIS, DAN, GARRETT, INESSA, JU, MADDY, MARINA_D, MICKY, OSH, RAHLA, RUBY, SAMUEL, TALULAH } from './npc-definitions.js';
 
 export interface MapCharacterDefinition {
   readonly id: CharacterId;
@@ -39,8 +39,6 @@ export const MAP_CHARACTER_DEFINITIONS: readonly MapCharacterDefinition[] = [
   { id: 'sam', name: 'Sam', source: characterAsset('sam', 'mapSprite'), x: 324, y: 974, height: 52 },
   { id: 'samuel', name: SAMUEL.name, source: characterAsset('samuel', 'mapSprite'), x: SAMUEL.x, y: SAMUEL.y, height: SAMUEL.height },
   { id: 'ruby', name: RUBY.name, source: characterAsset('ruby', 'overworldAvatar'), x: RUBY.x, y: RUBY.y, height: RUBY.height },
-  { id: 'stephanie', name: STEPHANIE.name, source: characterAsset('stephanie', 'mapSprite'), x: STEPHANIE.x, y: STEPHANIE.y, height: STEPHANIE.height },
-  { id: 'suzanne', name: SUZANNE.name, source: characterAsset('suzanne', 'mapSprite'), x: SUZANNE.x, y: SUZANNE.y, height: SUZANNE.height },
   { id: 'talulah', name: TALULAH.name, source: characterAsset('talulah', 'mapSprite'), x: TALULAH.x, y: TALULAH.y, height: TALULAH.height },
 ];
 
